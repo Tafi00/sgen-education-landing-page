@@ -4141,9 +4141,9 @@
   font-size: clamp(7.5px, 2.45cqi, 13.5px);
 }
 
-/* Bảng 1 có 11 cột: chữ nhỏ hơn một chút để mỗi hào nằm trên một dòng ở điện thoại 375px. */
+/* Bảng 1 có 12 cột: chữ nhỏ hơn một chút để mỗi hào nằm trên một dòng ở điện thoại 375px. */
 .skd-lh-table.is-fit.is-dense {
-  font-size: clamp(7.5px, 2.3cqi, 13px);
+  font-size: clamp(7px, 2.1cqi, 13px);
 }
 
 .skd-lh-table.is-fit th,

@@ -32,6 +32,8 @@ describe("lá quẻ Lục Hào dùng chung cho Gieo quẻ", () => {
     }
     expect(sheet.primary.lines.filter((line) => line.theUng === "Thế")).toHaveLength(1);
     expect(sheet.primary.lines.filter((line) => line.theUng === "Ứng")).toHaveLength(1);
+    expect(sheet.changed.lines.filter((line) => line.theUng === "Thế").map((line) => line.position)).toEqual([sheet.changed.theLine]);
+    expect(sheet.changed.lines.filter((line) => line.theUng === "Ứng").map((line) => line.position)).toEqual([sheet.changed.ungLine]);
   });
 
   it("khớp lá quẻ simkinhdich.com khách gửi: sim 0363881131, sinh 5/10/2002 08:00 (Lôi Thủy Giải → Địa Thủy Sư)", () => {
@@ -40,8 +42,13 @@ describe("lá quẻ Lục Hào dùng chung cho Gieo quẻ", () => {
     expect(sheet.changed.name).toBe("Địa Thủy Sư");
     expect(sheet.meta.fourPillarsText).toBe("giờ Nhâm Thìn, ngày Bính Ngọ, tháng Kỷ Dậu, năm Nhâm Ngọ");
     expect([sheet.meta.nhatThan, sheet.meta.nguyetLenh]).toEqual(["Ngọ-Hỏa", "Dậu-Kim"]);
+    // Thế/Ứng của quẻ chủ (Lôi Thủy Giải: Thế hào 2, Ứng hào 5) khác quẻ biến (Địa Thủy Sư: Thế hào 3, Ứng hào 6).
+    expect([sheet.primary.theLine, sheet.primary.ungLine]).toEqual([2, 5]);
+    expect([sheet.changed.theLine, sheet.changed.ungLine]).toEqual([3, 6]);
     // Hào 6 → 1. Quẻ biến xét Lục Thân theo cung quẻ chủ (Chấn - Mộc).
     const top = <T,>(lines: T[]) => [...lines].reverse();
+    expect(top(sheet.primary.lines).map((l) => l.theUng)).toEqual(["", "Ứng", "", "", "Thế", ""]);
+    expect(top(sheet.changed.lines).map((l) => l.theUng)).toEqual(["Ứng", "", "", "Thế", "", ""]);
     expect(top(sheet.changed.lines).map((l) => l.lucThan)).toEqual(["Quan Quỷ", "Phụ Mẫu", "Thê Tài", "Tử Tôn", "Thê Tài", "Huynh Đệ"]);
     expect(top(sheet.primary.lines).map((l) => [l.vuongTuong, l.tsNgay, l.tsThang])).toEqual([
       ["Hưu", "Thai", "Mộc Dục"], ["Vượng", "Mộc Dục", "Đế Vượng"], ["Tù", "Đế Vượng", "Tử"],

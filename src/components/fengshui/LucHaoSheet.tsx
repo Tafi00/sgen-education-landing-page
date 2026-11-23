@@ -155,40 +155,42 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
             <div className="skd-lh-table-heading">
               <div>
                 <span>Chi tiết Lục Hào</span>
-                <strong>Lục Thân · Can Chi · Lục Thú</strong>
+                <strong>Lục Thân · Chi - Hành · Lục Thú</strong>
               </div>
               <small>Hào 6 ở trên, hào 1 ở dưới</small>
             </div>
             <div className="skd-lh-table-wrap is-fit">
               <table className="skd-lh-table is-fit is-dense">
-                <caption className="skd-visually-hidden">Bảng Lục Thân, Can Chi và Lục Thú của quẻ chủ và quẻ biến</caption>
+                <caption className="skd-visually-hidden">Bảng Lục Thân, Chi - Hành và Lục Thú của quẻ chủ và quẻ biến</caption>
                 <colgroup>
+                  <col style={{ width: "5.5%" }} />
                   <col style={{ width: "6%" }} />
-                  <col style={{ width: "6.5%" }} />
-                  <col style={{ width: "12.5%" }} />
-                  <col style={{ width: "12.5%" }} />
-                  <col style={{ width: "9.5%" }} />
-                  <col style={{ width: "4%" }} />
-                  <col style={{ width: "12.5%" }} />
+                  <col style={{ width: "11.5%" }} />
                   <col style={{ width: "12%" }} />
-                  <col style={{ width: "14.5%" }} />
+                  <col style={{ width: "9%" }} />
                   <col style={{ width: "4%" }} />
+                  <col style={{ width: "11.5%" }} />
                   <col style={{ width: "6%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "13%" }} />
+                  <col style={{ width: "4%" }} />
+                  <col style={{ width: "5.5%" }} />
                 </colgroup>
                 <thead>
                   <tr className="skd-lh-table-group-row">
                     <th colSpan={6}>Quẻ chủ · {data.primary.name}</th>
-                    <th colSpan={5}>Quẻ biến · {data.changed.name}</th>
+                    <th colSpan={6}>Quẻ biến · {data.changed.name}</th>
                   </tr>
                   <tr>
                     <th>Hào</th>
                     <th>T/Ư</th>
                     <th>Lục Thân</th>
-                    <th>Can Chi</th>
+                    <th>Chi - Hành</th>
                     <th title="Phục Thần">P.Thần</th>
                     <th title="Tuần Không">T.K</th>
                     <th className="skd-lh-split">Lục Thân</th>
-                    <th>Can Chi</th>
+                    <th>T/Ư</th>
+                    <th>Chi - Hành</th>
                     <th>Lục Thú</th>
                     <th title="Tuần Không">T.K</th>
                     <th>Hào</th>
@@ -210,6 +212,13 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
                       <td>{pLine.phucThan || "-"}</td>
                       <td>{pLine.tuanKhong || "-"}</td>
                       <td className="skd-lh-split">{cLine.lucThan}</td>
+                      <td>
+                        {cLine.theUng === "Thế" ? (
+                          <span className="skd-lh-the-tag">Thế</span>
+                        ) : cLine.theUng === "Ứng" ? (
+                          <span className="skd-lh-ung-tag">Ứng</span>
+                        ) : null}
+                      </td>
                       <td>{cLine.chi}-{cLine.element}</td>
                       <td>{cLine.lucThu}</td>
                       <td>{cLine.tuanKhong || "-"}</td>

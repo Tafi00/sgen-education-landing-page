@@ -1573,6 +1573,8 @@ export interface SimAnalysisResult {
       palace: string;
       palaceElement: "Kim" | "Mộc" | "Thủy" | "Hỏa" | "Thổ";
       palaceLabel: string;
+      theLine: number;
+      ungLine: number;
       lines: Array<{
         position: number;
         isYang: boolean;
@@ -1587,6 +1589,7 @@ export interface SimAnalysisResult {
         phucThan?: string;
         tuanKhong?: string;
         lucThu?: string;
+        theUng: string;
         canChiFull: string;
         vuongTuong: string;
         tsNgay: string;
@@ -1785,6 +1788,7 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
     // Quẻ biến vẫn xét Lục Thân theo ngũ hành cung của quẻ CHỦ (khách báo sai 17/11/2026, khớp simkinhdich.com).
     const rel = LUC_THAN[pPalace.element]?.[el] || "Huynh Đệ";
     const canChiFull = `${rel} ${ng.can} ${ng.chi} (${el})`;
+    const theUng = pos === bPalace.the ? "Thế" : pos === bPalace.ung ? "Ứng" : "";
     const vt = getVuongTuong(el, monthBranch);
     const tsN = getTruongSinh(el, dayBranch);
     const tsT = getTruongSinh(el, monthBranch);
@@ -1803,6 +1807,7 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
       phucThan: "",
       tuanKhong: tuanKhong.includes(ng.chi) ? "K" : "",
       lucThu: lucThuList[idx] || "Thanh Long",
+      theUng,
       canChiFull,
       vuongTuong: vt,
       tsNgay: tsN,
@@ -1850,6 +1855,8 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
       palace: bPalace.palace,
       palaceElement: bPalace.element,
       palaceLabel: `Cung ${bPalace.palace} · Hành ${bPalace.element}`,
+      theLine: bPalace.the,
+      ungLine: bPalace.ung,
       lines: changedLines,
     },
   };
