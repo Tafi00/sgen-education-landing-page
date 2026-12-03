@@ -962,6 +962,36 @@
   gap: 0.6rem;
 }
 
+.skd-bazi-detail-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #30127a, #8a1fb8);
+  font-family: var(--font-display, "Noto Serif", serif);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(48, 18, 122, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.skd-bazi-detail-link:hover,
+.skd-bazi-detail-link:focus-visible {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(48, 18, 122, 0.32);
+}
+
+.skd-bazi-detail-link svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
 .skd-bazi-pillar {
   min-width: 0;
   overflow: hidden;

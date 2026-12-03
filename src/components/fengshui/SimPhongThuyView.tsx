@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   analyzeSimPhongThuy,
   calcSimLifeHexagrams,
@@ -8,6 +9,7 @@ import {
   validateSimPhongThuyInput,
 } from "../../../shared/sim/sim-phong-thuy-engine";
 import {
+  ArrowRight,
   BarChart3,
   CheckCircle2,
   Compass,
@@ -64,6 +66,20 @@ const BAGUA_BY_PALACE: Record<string, { symbol: string; han: string }> = {
   Cấn: { symbol: "☶", han: "艮" },
   Khôn: { symbol: "☷", han: "坤" },
 };
+
+
+/**
+ * Đường dẫn sang công cụ Tứ Trụ Bát Tự với đúng ngày giờ sinh (dương lịch) mà Sim đã an trụ. Sim tính theo giờ dân sự
+ * ("civil"); không nhập giờ sinh thì Sim lấy 12:00 nên trang Tứ trụ cũng nhận 12:00 để bốn trụ khớp nhau.
+ */
+function tuTruDetailHref(solarDateTime: string, gender: "Nam" | "Nữ", phone: string) {
+  const [date = "", time = "12:00"] = solarDateTime.split(" · ");
+  // Trang Tứ trụ là bộ Mệnh Thư: nhận đúng định dạng link chia sẻ của nó (name, g, b=YYYY-MM-DDTHH:MM, mode). Có `b` mà
+  // thiếu `cs` thì bộ này đổi sang loại lá số mặc định của link chia sẻ; cs=7 ("Trung Châu Phái + Khâm Thiên") giữ đúng
+  // loại lá số như khi mở trang Tứ trụ trực tiếp từ menu.
+  const params = new URLSearchParams({ name: phone ? `Chủ sim ${phone}` : "Chủ sim", g: gender === "Nam" ? "nam" : "nu", b: `${date}T${time}`, mode: "civil", cs: "7" });
+  return `/cong-cu-phong-thuy/tu-tru-bat-tu?${params.toString()}`;
+}
 
 export default function SimPhongThuyView({
   initialPhone = "",
@@ -844,6 +860,10 @@ export default function SimPhongThuyView({
                     </section>
                   ))}
                 </div>
+                {/* Khách (03/12/2026): bấm để mở lá số đầy đủ ở công cụ Tứ Trụ Bát Tự, cùng ngày giờ sinh và giờ dân sự như Sim. */}
+                <Link className="skd-bazi-detail-link" to={tuTruDetailHref(result.ownerAstro.solarDate, submittedQuery.gender, submittedQuery.phone)}>
+                  Chi tiết Tứ trụ <ArrowRight aria-hidden="true" />
+                </Link>
               </article>
 
               {/* CARD 05 */}
