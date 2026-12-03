@@ -188,10 +188,8 @@ export function buildQueMenh({ solarDate, time }: QueMenhInput): QueMenhChart {
   const movingTrigram = movingLine <= 3 ? [lower, changedLower] : [upper, changedUpper];
   const phanNgam = PHAN_NGAM_PAIRS.some(([a, b]) => (movingTrigram[0] === a && movingTrigram[1] === b) || (movingTrigram[0] === b && movingTrigram[1] === a));
 
-  // Quái thân: Thế hào dương đếm từ Tý ở hào 1, Thế hào âm đếm từ Ngọ, đến hào Thế.
-  const theLine = sheet.primary.theLine;
-  const quaiThan = CHI_NAMES[(theLine - 1 + (lines[theLine - 1] === 1 ? 0 : 6)) % 12];
-  const quaiThanLines = sheet.primary.lines.filter((line) => line.chi === quaiThan).map((line) => line.position);
+  // Quái thân an sẵn trong lá quẻ Lục hào (Thế dương đếm từ Tý, Thế âm đếm từ Ngọ).
+  const quaiThanLines = sheet.primary.lines.filter((line) => line.quaiThan !== "—").map((line) => line.position);
 
   const ctx = { dayStem: dayPillar.stem, dayBranch: dayPillar.branch, month: numbers.month };
   const primaryNumber = LOOKUP[upper][lower];

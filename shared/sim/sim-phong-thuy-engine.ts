@@ -1292,16 +1292,12 @@ export function getTruongSinh(lineElement: "Kim" | "Mộc" | "Thủy" | "Hỏa" 
   return idx !== -1 ? STAGES[idx] : "—";
 }
 
-export function getQuyThan(dayStem: string, lineBranch: string): string {
-  const QUY_NHAN: Record<string, string[]> = {
-    Giáp: ["Sửu", "Mùi"], Mậu: ["Sửu", "Mùi"], Canh: ["Sửu", "Mùi"],
-    Ất: ["Tý", "Thân"], Kỷ: ["Tý", "Thân"],
-    Bính: ["Hợi", "Dậu"], Đinh: ["Hợi", "Dậu"],
-    Nhâm: ["Mão", "Tị"], Quý: ["Mão", "Tị"],
-    Tân: ["Ngọ", "Dần"],
-  };
-  const target = QUY_NHAN[dayStem] || [];
-  return target.includes(lineBranch) ? "Quý Nhân" : "—";
+/**
+ * Quái thân (cột Q.Thần trên lá quẻ simkinhdich.com): Thế là hào dương thì đếm từ Tý ở hào 1,
+ * Thế là hào âm thì đếm từ Ngọ, đếm lên tới hào Thế. Hào nào mang Chi đó là hào Quái thân.
+ */
+export function getQuaiThanChi(theLine: number, theIsYang: boolean): string {
+  return CHI_NAMES[(theLine - 1 + (theIsYang ? 0 : 6)) % 12];
 }
 
 export function getPalaceTrait(hexName: string, upper: number, lower: number): string {
@@ -1561,7 +1557,8 @@ export interface SimAnalysisResult {
         lucThu: string;
         theUng: string;
         vuongTuong: string;
-        quyThan: string;
+        /** "Quái Thân" ở hào mang Chi Quái thân, còn lại "—". */
+        quaiThan: string;
         tsNgay: string;
         tsThang: string;
       }>;
@@ -1668,7 +1665,7 @@ export interface LucHaoSheetInput {
   lines: number[];
   /** Các hào động (1–6); quẻ biến đổi âm dương đúng các hào này. */
   movingLines: number[];
-  /** Ngày dương lịch YYYY-MM-DD và giờ HH:mm lập quẻ, dùng an Lục Thú, Vượng Suy, Quý Thần, Trường Sinh. */
+  /** Ngày dương lịch YYYY-MM-DD và giờ HH:mm lập quẻ, dùng an Lục Thú, Vượng Suy, Trường Sinh. */
   solarDate: string;
   time: string;
   /** `false` khi người dùng không nhập giờ (giờ chỉ là giá trị mặc định): dòng Can Chi bỏ trụ giờ. */
@@ -1742,6 +1739,8 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
     return rel && !presentRelatives.has(rel) ? `${rel.split(" ")[0]}-${ng.chi}` : "";
   });
 
+  const quaiThanChi = getQuaiThanChi(pPalace.the, r.allLines[pPalace.the - 1] === 1);
+
   const primaryLines = r.allLines.map((val, idx) => {
     const pos = idx + 1;
     const isYang = val === 1;
@@ -1752,7 +1751,6 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
     const canChiFull = `${rel} ${ng.can} ${ng.chi} (${el})`;
     const theUng = pos === pPalace.the ? "Thế" : pos === pPalace.ung ? "Ứng" : "";
     const vt = getVuongTuong(el, monthBranch);
-    const qt = getQuyThan(dayStem, ng.chi);
     const tsN = getTruongSinh(el, dayBranch);
     const tsT = getTruongSinh(el, monthBranch);
 
@@ -1773,7 +1771,7 @@ export function buildLucHaoSheet({ lines, movingLines, solarDate, time, timeKnow
       lucThu: lucThuList[idx] || "Thanh Long",
       theUng,
       vuongTuong: vt,
-      quyThan: qt,
+      quaiThan: ng.chi === quaiThanChi ? "Quái Thân" : "—",
       tsNgay: tsN,
       tsThang: tsT,
     };

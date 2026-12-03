@@ -1,14 +1,14 @@
 import "../../styles/sim-phong-thuy.css";
 import type { SimLucHaoData } from "../../../shared/sim/sim-phong-thuy-engine";
 
-/** Tên giai đoạn Trường Sinh / Quý Thần viết tắt cho vừa bảng trên điện thoại (chú giải ở dưới bảng). */
+/** Tên giai đoạn Trường Sinh / Quái Thân viết tắt cho vừa bảng trên điện thoại (chú giải ở dưới bảng). */
 const STAGE_SHORT: Record<string, string> = {
   "Trường Sinh": "T.Sinh",
   "Mộc Dục": "M.Dục",
   "Quan Đới": "Q.Đới",
   "Lâm Quan": "L.Quan",
   "Đế Vượng": "Đ.Vượng",
-  "Quý Nhân": "Q.Nhân",
+  "Quái Thân": "QT",
 };
 const shortStage = (value: string) => (!value || value === "—" ? "-" : STAGE_SHORT[value] ?? value);
 
@@ -29,7 +29,7 @@ function HaoMark({ position, isYang, moving }: { position: number; isYang: boole
 
 /**
  * Lá quẻ Lục Hào dùng chung cho Luận sim và Gieo quẻ: quẻ chủ → quẻ biến, Lục Thân, Can Chi, Lục Thú,
- * Thế/Ứng, Vượng Suy, Quý Thần, Trường Sinh. Hào 1 ở dưới cùng, hào 6 trên cùng (đọc từ dưới lên).
+ * Thế/Ứng, Vượng Suy, Quái Thân, Trường Sinh. Hào 1 ở dưới cùng, hào 6 trên cùng (đọc từ dưới lên).
  */
 export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: SimLucHaoData; movingLine: number | number[]; subject?: string }) {
   const movingLabel = Array.isArray(movingLine) ? movingLine.join(", ") || "tĩnh" : String(movingLine);
@@ -230,18 +230,18 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
             </div>
           </div>
 
-          {/* TABLE 2: VƯỢNG SUY · QUÝ THẦN · TRƯỜNG SINH (khách khoanh đỏ) */}
+          {/* TABLE 2: VƯỢNG SUY · QUÁI THÂN · TRƯỜNG SINH (khách khoanh đỏ) */}
           <div className="skd-lh-table-section">
             <div className="skd-lh-table-heading">
               <div>
                 <span>Chu kỳ sinh vượng</span>
-                <strong>Vượng Suy · Quý Thần · Trường Sinh</strong>
+                <strong>Vượng Suy · Quái Thân · Trường Sinh</strong>
               </div>
               <small>Hào động được đánh dấu màu son</small>
             </div>
             <div className="skd-lh-table-wrap is-fit">
               <table className="skd-lh-table is-fit">
-                <caption className="skd-visually-hidden">Bảng Vượng Suy, Quý Thần và Trường Sinh theo ngày, tháng của quẻ chủ và quẻ biến</caption>
+                <caption className="skd-visually-hidden">Bảng Vượng Suy, Quái Thân và Trường Sinh theo ngày, tháng của quẻ chủ và quẻ biến</caption>
                 <colgroup>
                   <col style={{ width: "14%" }} />
                   <col style={{ width: "8.5%" }} />
@@ -261,7 +261,7 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
                   <tr>
                     <th>Hào</th>
                     <th title="Vượng Suy">V-S</th>
-                    <th title="Quý Thần">Q.Thần</th>
+                    <th title="Quái Thân">Q.Thần</th>
                     <th title="Trường Sinh theo ngày">T.S.Ngày</th>
                     <th title="Trường Sinh theo tháng">T.S.Tháng</th>
                     <th className="skd-lh-split">Hào</th>
@@ -275,7 +275,7 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
                     <tr key={pLine.position} className={pLine.isMoving ? "skd-lh-row-moving" : ""}>
                       <td>{pLine.can} {pLine.chi}</td>
                       <td>{pLine.vuongTuong}</td>
-                      <td>{shortStage(pLine.quyThan)}</td>
+                      <td>{shortStage(pLine.quaiThan)}</td>
                       <td title={pLine.tsNgay}>{shortStage(pLine.tsNgay)}</td>
                       <td title={pLine.tsThang}>{shortStage(pLine.tsThang)}</td>
                       <td className="skd-lh-split">{cLine.can} {cLine.chi}</td>
@@ -288,7 +288,7 @@ export function LucHaoSheet({ data, movingLine, subject = "dãy sim" }: { data: 
               </table>
             </div>
             <p className="skd-lh-table-legend">
-              T.Sinh: Trường Sinh · M.Dục: Mộc Dục · Q.Đới: Quan Đới · L.Quan: Lâm Quan · Đ.Vượng: Đế Vượng · Q.Nhân: Quý Nhân ·
+              T.Sinh: Trường Sinh · M.Dục: Mộc Dục · Q.Đới: Quan Đới · L.Quan: Lâm Quan · Đ.Vượng: Đế Vượng · Q.Thần / QT: Quái Thân ·
               P.Thần: Phục Thần · T.K: Tuần Không (K)
             </p>
           </div>

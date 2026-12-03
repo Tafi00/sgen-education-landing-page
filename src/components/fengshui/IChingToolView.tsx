@@ -216,7 +216,7 @@ export function IChingToolView({ defaultQuestion = "", compact = false }: FengSh
   const hidden = cast?.hidden ?? null;
   /** Sáu hào dùng để vẽ và luận: trùng kết quả gieo, trừ hào Ám động đã được đổi thành hào động. */
   const castLines = cast?.lines ?? coinLines;
-  /** Lá quẻ Lục Hào an theo thời điểm gieo (Can Chi ngày/tháng quyết định Lục Thú, Vượng Suy, Quý Thần). */
+  /** Lá quẻ Lục Hào an theo thời điểm gieo (Can Chi ngày/tháng quyết định Lục Thú, Vượng Suy, Trường Sinh). */
   const lucHao = useMemo(() => {
     if (!cast) return null;
     const [year, month, day] = cast.moment.solarDate.split("-");

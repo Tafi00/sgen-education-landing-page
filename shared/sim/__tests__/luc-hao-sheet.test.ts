@@ -62,4 +62,23 @@ describe("lá quẻ Lục Hào dùng chung cho Gieo quẻ", () => {
     expect(top(sheet.primary.lines).map((l) => l.phucThan)).toEqual(["", "", "", "", "", "Phụ-Tý"]);
     expect(top(sheet.primary.lines).map((l) => l.tuanKhong)).toEqual(["", "", "", "", "", "K"]);
   });
+
+  it("cột Q.Thần là Quái thân như simkinhdich.com, không phải Quý nhân", () => {
+    const quaiThanLines = (sheet: ReturnType<typeof buildLucHaoSheet>) =>
+      sheet.primary.lines.filter((line) => line.quaiThan === "Quái Thân").map((line) => line.position);
+    // Sim 0399555777, sinh 5/10/2002 08:00: Trạch Sơn Hàm, Thế hào 3 dương → Quái thân Dần, không hào nào mang Dần.
+    // Ngày Bính có Quý nhân ở Hợi (hào 4), Dậu (hào 5) nhưng cột này phải để trống.
+    const { lucHaoData: ham } = analyzeSimPhongThuy({ phone: "0399555777", birthDate: "2002-10-05", birthTime: "08:00", gender: "Nam", calendarType: "solar" });
+    expect([ham.primary.name, ham.changed.name, ham.primary.theLine]).toEqual(["Trạch Sơn Hàm", "Trạch Địa Tụy", 3]);
+    expect(quaiThanLines(ham)).toEqual([]);
+    // Trạch Địa Tụy (quẻ biến ở lá trên): Thế hào 2 âm → đếm từ Ngọ tới Mùi; simkinhdich ghi Quái Thân ở hào 1 và hào 6 (Mùi).
+    const tuy = buildLucHaoSheet({ lines: [0, 0, 0, 1, 1, 0], movingLines: [], solarDate: "2002-10-05", time: "08:00" });
+    expect([tuy.primary.name, tuy.primary.theLine]).toEqual(["Trạch Địa Tụy", 2]);
+    expect(quaiThanLines(tuy)).toEqual([1, 6]);
+    // Địa Phong Thăng: Thế hào 4 âm → Dậu, ở hào 3 và hào 6.
+    const thang = buildLucHaoSheet({ lines: [0, 1, 1, 0, 0, 0], movingLines: [], solarDate: "2002-10-05", time: "08:00" });
+    expect([thang.primary.name, thang.primary.theLine]).toEqual(["Địa Phong Thăng", 4]);
+    expect(quaiThanLines(thang)).toEqual([3, 6]);
+    expect(thang.primary.lines.filter((line) => line.quaiThan !== "Quái Thân").every((line) => line.quaiThan === "—")).toBe(true);
+  });
 });
