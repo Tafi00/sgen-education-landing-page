@@ -15,6 +15,8 @@ export type HoroData = SvgHoroData;
 interface TinhMenhDoChartProps {
   horoMap?: unknown;
   isFourPillarsMode?: boolean;
+  /** Nội dung đặt ngay dưới lá số Tứ trụ, trên phần Chú giải ký hiệu (SGEN: Lá số quẻ mệnh). */
+  belowChart?: React.ReactNode;
 }
 
 interface ChartRenderBoundaryProps {
@@ -53,7 +55,7 @@ class ChartRenderBoundary extends React.Component<ChartRenderBoundaryProps, { fa
   }
 }
 
-export default function TinhMenhDoChart({ horoMap, isFourPillarsMode = false }: TinhMenhDoChartProps) {
+export default function TinhMenhDoChart({ horoMap, isFourPillarsMode = false, belowChart }: TinhMenhDoChartProps) {
   const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [selectedBaziTab, setSelectedBaziTab] = React.useState<string | number>("BASE");
   const raw = horoMap as HoroData | null | undefined;
@@ -104,6 +106,7 @@ export default function TinhMenhDoChart({ horoMap, isFourPillarsMode = false }: 
             />
           </ChartRenderBoundary>
         </div>
+        {belowChart}
         <div className="bazi-panel-below mt-6 w-full">
           <ChartRenderBoundary fallbackClassName="bazi-graph-fallback" resetKey={baziHoroMap}>
             <BaziGraphPanel

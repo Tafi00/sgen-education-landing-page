@@ -1,0 +1,145 @@
+/* Lá số quẻ mệnh dưới lá số Tứ trụ: dựng lại tờ "QUẺ MỆNH CUỘC ĐỜI" của simkinhdich.com.
+   Trang Tứ trụ nạp thêm stylesheet Mệnh Thư (preflight, html 18px) nên mọi cỡ chữ ở đây dùng px. */
+.qm-section {
+  --qm-red: #d0312d;
+  --qm-gold: #c4973d;
+  --qm-ink: #333;
+  --qm-muted: #666;
+  --qm-line: #e3d9bd;
+  --qm-paper: #fffdf2;
+  margin: 18px 0 8px;
+  padding: 0 clamp(4px, 2vw, 16px);
+  color: var(--qm-ink);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.qm-section__title {
+  margin: 0 0 10px;
+  color: #7a3b12;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.qm-paper {
+  container: qm / inline-size;
+  border: 1px solid var(--qm-line);
+  border-radius: 6px;
+  background: var(--qm-paper);
+  padding: 10px 12px 12px;
+}
+
+.qm-paper__title {
+  margin-bottom: 8px;
+  color: var(--qm-gold);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Dòng ngày giờ, Can Chi, tiết khí */
+.qm-head {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cfc5a8;
+  font-size: 12.5px;
+}
+.qm-head__row { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.qm-head__row > div { display: flex; gap: 6px; min-width: 0; }
+.qm-head__row > div.is-wide { flex: 1 1 100%; }
+.qm-head dt { margin: 0; color: var(--qm-muted); white-space: nowrap; }
+.qm-head dd { margin: 0; color: var(--qm-ink); }
+.qm-head b { font-weight: 700; }
+
+/* Hai hình quẻ */
+.qm-hexes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  align-items: center;
+  padding: 10px 0 4px;
+}
+.qm-hex { display: grid; justify-items: center; gap: 6px; margin: 0; }
+.qm-hex__name { color: var(--qm-red); font-size: 15px; font-weight: 700; text-align: center; text-transform: uppercase; }
+.qm-hex__bars { display: grid; gap: 5px; width: 68px; }
+.qm-bar { display: flex; justify-content: space-between; height: 9px; }
+.qm-bar i { display: block; height: 100%; background: #111; }
+.qm-bar.is-yang i:first-child { width: 100%; }
+.qm-bar.is-yang i:last-child { display: none; }
+.qm-bar.is-yin i { width: 42%; }
+.qm-bar.is-moving i { background: var(--qm-red); }
+.qm-hex__family { color: #555; font-size: 12px; text-align: center; text-transform: uppercase; }
+.qm-hexes__center { color: #555; font-size: 12px; line-height: 1.5; text-align: center; text-transform: uppercase; }
+.qm-hexes__center b { font-weight: 600; }
+
+/* Bảng: điện thoại xếp quẻ chủ rồi quẻ biến; đủ rộng thì hai cột cạnh nhau như lá số mẫu */
+.qm-cols { display: grid; gap: 14px; margin-top: 6px; }
+.qm-col { display: grid; gap: 0; min-width: 0; align-content: start; }
+.qm-col__title {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px;
+  color: #222;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+.qm-col__title small { color: var(--qm-red); font-size: 12px; font-weight: 600; text-transform: none; }
+
+.qm-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--qm-line);
+  background: rgba(255, 255, 255, 0.55);
+  table-layout: auto;
+}
+.qm-table + .qm-table { border-top: 0; }
+.qm-table th,
+.qm-table td {
+  height: 24px;
+  padding: 2px 4px;
+  border-bottom: 1px solid #efe7cf;
+  font-size: 12.5px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.qm-table th { border-bottom-color: var(--qm-line); color: #222; font-weight: 700; }
+.qm-table td { color: #444; }
+.qm-table td.is-strong { color: #333; }
+.qm-table tr.is-moving td { color: var(--qm-red); }
+.qm-table tr.is-moving td.is-strong { font-weight: 700; }
+.qm-table--than-sat th,
+.qm-table--than-sat td { padding-inline: 2px; }
+
+.qm-mark { display: inline-flex; justify-content: space-between; width: 18px; height: 3px; vertical-align: middle; }
+.qm-mark i { display: block; height: 100%; background: #222; }
+.qm-mark.is-yang i:first-child { width: 100%; }
+.qm-mark.is-yang i:last-child { display: none; }
+.qm-mark.is-yin i { width: 40%; }
+.qm-mark.is-moving i { background: var(--qm-red); }
+
+@container qm (min-width: 620px) {
+  .qm-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .qm-col + .qm-col { border-left: 3px solid var(--qm-paper); }
+  .qm-col__title small { display: none; }
+}
+
+@container qm (max-width: 380px) {
+  .qm-table th,
+  .qm-table td { padding-inline: 2px; font-size: 11.5px; }
+  .qm-hex__name { font-size: 13px; }
+}
+
+@media print {
+  .qm-section { break-inside: avoid; }
+}

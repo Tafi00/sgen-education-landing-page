@@ -1861,6 +1861,17 @@ export function getSolarTerm(date: string) {
   return SOLAR_TERM_VI[name] ?? name;
 }
 
+/**
+ * Tiết khí đang có hiệu lực tại đúng giờ phút (giờ địa phương `utcOffset`), không làm tròn theo ngày giao tiết:
+ * 23/10/2012 07:00 vẫn là Hàn Lộ vì Sương Giáng giao lúc 07:13 giờ Việt Nam. Thời điểm giao tiết của
+ * lunar-javascript tính theo giờ Bắc Kinh nên đổi giờ trước khi so.
+ */
+export function getExactSolarTerm(date: string, time: string, utcOffset = 7) {
+  const beijing = shiftMinutes(date, time, (8 - utcOffset) * 60);
+  const name = Solar.fromYmdHms(beijing.year, beijing.month, beijing.day, beijing.hour, beijing.minute, 0).getLunar().getPrevJieQi(false).getName();
+  return SOLAR_TERM_VI[name] ?? name;
+}
+
 export const TRIGRAMS = [
   { key: "111", name: "Càn", symbol: "☰", nature: "Trời" },
   { key: "110", name: "Đoài", symbol: "☱", nature: "Đầm" },

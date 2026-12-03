@@ -74,6 +74,7 @@ import {
   toDateString,
 } from "../../../../shared/menh-thu/metaphysics";
 import { getAstronomicalTimezoneInfo } from "./astronomical-calendar";
+import { QueMenhSheet } from "../../../components/fengshui/QueMenhSheet";
 import { getLocalSolarTimeProfile, getMoonVoidOfCourse, overlapsMoonVoc } from "./moon-voc";
 import {
   REFERENCE_MINOR_STAR_DIGNITY,
@@ -1783,6 +1784,8 @@ export default function MenhThuApp({
   const isFourPillarsMode = chartStyle === "Tứ Trụ";
   const showHiddenStems = isFourPillarsMode || starGroupMode !== 1;
   const showRelations = isFourPillarsMode || showLocKiCycle || showFullLocKi;
+  // Lá số quẻ mệnh (simkinhdich) dưới lá số Tứ trụ, theo ngày giờ đồng hồ người dùng nhập.
+  const queMenhSheet = <QueMenhSheet solarDate={chartData.date} time={chartData.time} />;
   // Tứ Trụ của trang tham chiếu vẫn vẽ các quan hệ Can Chi giữa bốn trụ,
   // Đại vận và Lưu niên. Trước đây lớp này bị chặn riêng ở chế độ Tứ Trụ
   // nên dữ liệu đã tính nhưng toàn bộ đường/mũi tên không được render.
@@ -3217,6 +3220,7 @@ export default function MenhThuApp({
                     ? <TinhMenhDoChart
                         horoMap={horoChart?.rawHoro}
                         isFourPillarsMode={isFourPillarsMode}
+                        belowChart={isFourPillarsMode ? queMenhSheet : undefined}
                       />
                     : <div className={`${isFourPillarsMode ? "bazi-reference-board" : "ziwei-reference-board"} bazi-chart-loading`} role="status"><span /><small>Đang áp dụng ngày xem từ liên kết…</small></div>}
                 </Suspense>
@@ -3350,6 +3354,8 @@ export default function MenhThuApp({
                 <div><small>Quan hệ trong nguyên cục</small><strong>Hợp · Xung · Hình · Hại · Phá</strong></div>
                 <div>{natalRelations.length ? natalRelations.map((relation, index) => <span className={`relation-chip relation-chip--${relation.kind}`} key={`${relation.label}-${index}`}><b>{relation.label}</b>{relation.members.join(" · ")}<small>{relation.system}</small></span>) : <p>Không hình thành bộ hợp, xung, hình hoặc hại hoàn chỉnh giữa bốn trụ.</p>}</div>
               </section>}
+              {/* Kiểu lá số Tử vi/Trung Châu: .bazi-paper ẩn mọi con trừ bảng lá số, nên đặt quẻ mệnh sau .bazi-paper. */}
+              {!isFourPillarsMode && queMenhSheet}
             </>}
 
             {baziView === "fortune" && <section className="bazi-fortune-view">
