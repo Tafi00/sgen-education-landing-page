@@ -12,7 +12,7 @@ export type EbookFile = {
   filename: string;
   customerName: string;
   birthDate: string;
-  edition: "demo" | "full";
+  edition: "demo" | "full" | "bando";
   editionLabel: string;
   createdAt: string;
   expiresAt: string | null;

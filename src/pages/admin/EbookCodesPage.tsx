@@ -33,7 +33,7 @@ type CodeRow = {
   display: string;
   plan: EbookPlanKey;
   planLabel: string;
-  edition: "demo" | "full";
+  edition: "demo" | "full" | "bando";
   /** Khóa học mà mã khóa học mở; rỗng với các loại mã khác. */
   courseSlug: string;
   quota: number;
@@ -68,10 +68,10 @@ const COLUMNS: ColumnConfig[] = [
   { key: "createdAt", label: "Tạo lúc", sortable: true },
 ];
 
-/** Gói chia nhóm Demo / Bản đầy đủ (mỗi nhóm 1–100 ebook, thứ tự theo `EBOOK_PLANS`) và Mã học viên. */
+/** Gói chia nhóm Demo / Bản đầy đủ / Bản đồ cuộc đời (mỗi nhóm 1–100 file, thứ tự theo `EBOOK_PLANS`) và Mã học viên. */
 const PLAN_GROUPS = [
-  ...(["demo", "full"] as const).map((edition) => ({
-    label: edition === "demo" ? "Bản Demo 3 chỉ số" : "Bản đầy đủ",
+  ...(["demo", "full", "bando"] as const).map((edition) => ({
+    label: edition === "demo" ? "Bản Demo 3 chỉ số" : edition === "full" ? "Bản đầy đủ" : "Bản đồ cuộc đời từng năm",
     plans: EBOOK_PLAN_KEYS.map((key) => EBOOK_PLANS[key]).filter((item) => item.kind === "ebook" && item.edition === edition),
   })),
   { label: "Học viên", plans: EBOOK_PLAN_KEYS.map((key) => EBOOK_PLANS[key]).filter((item) => item.kind === "student") },
@@ -324,7 +324,7 @@ export function EbookCodesPage() {
           <h1>Mã ebook</h1>
           <p>
             Tạo mã xuất ebook bản Demo 3 chỉ số hoặc bản đầy đủ, mỗi bản có gói 1, 3, 5, 10, 30, 50, 100 ebook. Người nhận vào trang
-            /ebook, nhập mã là tải được file. Mã học viên mở khoá chi tiết các công cụ theo cấp: cấp 1 (HV1-…) Sim, Bát Cực Linh Số; cấp 2
+            /ebook, nhập mã là tải được file. Mã Bản đồ cuộc đời (BDCD…) chỉ xuất file A4 Bản đồ cuộc đời từng năm. Mã học viên mở khoá chi tiết các công cụ theo cấp: cấp 1 (HV1-…) Sim, Bát Cực Linh Số; cấp 2
             (HV2-…) thêm Gieo quẻ; cấp 3 (HV3-…) thêm Xem ngày. Mã khóa học (KH-…) mở các bài giảng video của một khóa học.
           </p>
         </div>
@@ -365,7 +365,9 @@ export function EbookCodesPage() {
                 ? `Mở khoá chi tiết ${STUDENT_LEVEL_SCOPE[selectedPlan.level ?? 1]}; không dùng để xuất ebook.`
                 : selectedPlan.edition === "demo"
                   ? "Mỗi lượt xuất = 1 ebook Demo 3 chỉ số."
-                  : "Mỗi lượt xuất = 1 ebook đầy đủ (mã này xuất được cả bản Demo)."}
+                  : selectedPlan.edition === "bando"
+                    ? "Mỗi lượt xuất = 1 file Bản đồ cuộc đời từng năm (A4). Mã này không xuất ebook Thần số học."
+                    : "Mỗi lượt xuất = 1 ebook đầy đủ (mã này xuất được cả bản Demo)."}
             </p>
           </div>
           {selectedPlan.kind === "course" ? (

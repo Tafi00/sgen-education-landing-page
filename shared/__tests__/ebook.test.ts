@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EBOOK_PLANS,
   EBOOK_PLAN_KEYS,
+  ebookAllowsEdition,
   ebookCodePrefix,
   ebookCodeState,
   formatEbookCode,
@@ -13,6 +14,7 @@ import {
   STUDENT_FEATURE_LEVEL,
   STUDENT_PLAN_KEYS,
   studentLevel,
+  editionsForCode,
   validateEbookSuffix,
 } from "../ebook";
 
@@ -136,5 +138,32 @@ describe("loại ebook được phép theo mã", () => {
     expect(ebookAllowsEdition("full", "full")).toBe(true);
     expect(EBOOK_EDITION_CHOICES.demo.title).toBe("Bản ebook TSH Demo 3 chỉ số");
     expect(EBOOK_EDITION_CHOICES.full.title).toBe("Bản ebook TSH đầy đủ");
+  });
+});
+
+describe("mã Bản đồ cuộc đời (BDCD)", () => {
+  it("7 gói 1–100 file, tiền tố BDCD01…BDCD100, loại file bando", () => {
+    const keys = EBOOK_PLAN_KEYS.filter((key) => EBOOK_PLANS[key].edition === "bando");
+    expect(keys).toEqual(["bando1", "bando3", "bando5", "bando10", "bando30", "bando50", "bando100"]);
+    expect(keys.map((key) => EBOOK_PLANS[key].prefix)).toEqual(["BDCD01", "BDCD03", "BDCD05", "BDCD10", "BDCD30", "BDCD50", "BDCD100"]);
+    expect(EBOOK_PLANS.bando10).toMatchObject({ kind: "ebook", quota: 10, label: "Bản đồ 10 file" });
+    expect(isUnmeteredPlan("bando10")).toBe(false);
+  });
+
+  it("mã BDCD chỉ xuất Bản đồ; mã DEMO/FULL không xuất được Bản đồ", () => {
+    expect(ebookAllowsEdition("bando", "bando")).toBe(true);
+    expect(ebookAllowsEdition("bando", "full")).toBe(false);
+    expect(ebookAllowsEdition("bando", "demo")).toBe(false);
+    expect(ebookAllowsEdition("full", "bando")).toBe(false);
+    expect(ebookAllowsEdition("demo", "bando")).toBe(false);
+    expect(ebookAllowsEdition("full", "demo")).toBe(true);
+    expect(ebookAllowsEdition("demo", "full")).toBe(false);
+    expect(editionsForCode("bando")).toEqual(["bando"]);
+    expect(editionsForCode("full")).toEqual(["demo", "full"]);
+  });
+
+  it("tiền tố BDCD không trùng tiền tố gói khác (tránh nhầm khi đọc mã)", () => {
+    const prefixes = EBOOK_PLAN_KEYS.map((key) => EBOOK_PLANS[key].prefix);
+    expect(new Set(prefixes).size).toBe(prefixes.length);
   });
 });

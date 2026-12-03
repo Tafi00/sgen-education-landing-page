@@ -1,6 +1,7 @@
 import { Router, type Request } from "express";
-import { z } from "zod";
+import { z, ZodError } from "zod";
 import { ebookAllowsEdition, ebookCodeState, isCoursePlan, isStudentPlan, isUnmeteredPlan } from "../../../../shared/ebook.js";
+import { calculateLifeMap, LifeMapInputError } from "../../../../shared/life-map.js";
 import { calculateFullNumerologyReport } from "../../../../shared/numerology.js";
 import { asyncHandler, AppError } from "../../middleware/errors.js";
 import { authLimiter, lookupLimiter } from "../../middleware/rateLimit.js";
@@ -8,7 +9,7 @@ import { EbookExport, LookupReport, type EbookExportDoc, type LookupReportDoc } 
 import { nameKey, upsertCustomer } from "../../services/customers.js";
 import { consumeEbookCredit, findEbookCode, loadEbookCode, publicEbookInfo, refundEbookCredit } from "../../services/ebookCodes.js";
 import { downloadLinkActive, ebookFilename, newDownloadLink, publicExportInfo, rebuildExportPdf } from "../../services/ebookExports.js";
-import { buildEbookPdf } from "../../services/ebookPdf.js";
+import { buildExportFile } from "../../services/ebookPdf.js";
 import { ebookExportSchema } from "../schemas.js";
 
 /**
@@ -94,11 +95,23 @@ publicEbookRouter.post(
     // Kiểm tra cả họ tên, ngày sinh, loại ebook và số điện thoại (bắt buộc) trước khi trừ lượt.
     const input = ebookExportSchema.parse(req.body);
     if (!ebookAllowsEdition(doc.edition, input.edition)) {
+      if (doc.edition === "bando") throw new AppError(403, "Mã này dùng để xuất file Bản đồ cuộc đời, không xuất được ebook Thần số học.", "edition_not_allowed");
+      if (input.edition === "bando") throw new AppError(403, "File Bản đồ cuộc đời cần mã riêng (bắt đầu bằng BDCD). Vui lòng liên hệ SGEN để được cấp mã.", "edition_not_allowed");
       throw new AppError(403, "Mã này chỉ xuất được bản ebook Demo 3 chỉ số. Vui lòng chọn bản Demo hoặc liên hệ SGEN để được cấp mã ebook đầy đủ.", "edition_not_allowed");
     }
 
     // Tính trước để dữ liệu sai không làm mất lượt; chỉ trừ lượt khi sắp tạo file.
-    const full = calculateFullNumerologyReport(input.name, input.birthDate, input.referenceYear ?? new Date().getFullYear());
+    const referenceYear = input.referenceYear ?? new Date().getFullYear();
+    const full = calculateFullNumerologyReport(input.name, input.birthDate, referenceYear);
+    if (input.edition === "bando") {
+      // Bản đồ cuộc đời cần đủ Họ và Tên (Tâm linh lấy theo Họ, Thể chất theo Tên): báo ngay ở ô nhập, chưa trừ lượt.
+      try {
+        calculateLifeMap(input.name, input.birthDate);
+      } catch (error) {
+        if (error instanceof LifeMapInputError) throw new ZodError([{ code: "custom", path: [error.field], message: error.message }]);
+        throw error;
+      }
+    }
 
     const consumed = await consumeEbookCredit(doc._id as string);
     if (!consumed) {
@@ -124,7 +137,7 @@ publicEbookRouter.post(
     try {
       // Dựng thử trước khi trừ hẳn lượt: lỗi tạo file thì hoàn lượt ngay, khách không nhận về một đường dẫn hỏng.
       // Số điện thoại trong file là số của KHÁCH HÀNG trong hồ sơ, không phải thông tin của mã đang đăng nhập.
-      await buildEbookPdf(input.edition, full, { phone: input.phone });
+      await buildExportFile(input.edition, { name: full.displayName, birthDate: input.birthDate, referenceYear, phone: input.phone });
     } catch (error) {
       await refundEbookCredit(doc._id as string);
       // Lỗi tạo file: ghi nhận "failed" (không phải xuất thành công) để quản trị theo dõi; lỗi ghi log không che lỗi gốc.

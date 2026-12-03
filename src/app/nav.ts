@@ -25,6 +25,7 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "Tra cứu Thần số học", href: "/tra-cuu", description: "Tám chỉ số từ tên và ngày sinh" },
       { label: "Tra cứu DISC", href: "/tra-cuu/disc", description: "Bốn nhóm hành vi trong công việc" },
       { label: "Tra cứu MBTI", href: "/tra-cuu/mbti", description: "Bốn cặp xu hướng tính cách" },
+      { label: "Tra cứu TSH Bản đồ cuộc đời từng năm", href: "/tra-cuu/ban-do-cuoc-doi", description: "Chỉ số từng năm từ 0 đến 89 tuổi" },
     ],
   },
   {

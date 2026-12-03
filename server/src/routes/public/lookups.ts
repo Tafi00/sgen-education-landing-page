@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { z } from "zod";
+import { z, ZodError } from "zod";
+import { calculateLifeMap, LIFE_MAP_WEB_PREVIEW_AGES, LifeMapInputError } from "../../../../shared/life-map.js";
 import { LOOKUP_LABELS, type LookupResultPayload, type LookupType, type ResultBlock } from "../../../../shared/lookup-types.js";
 import { calculateFullNumerologyReport } from "../../../../shared/numerology.js";
 import { analyzeSim } from "../../../../shared/sim/index.js";
@@ -80,6 +81,32 @@ publicQuizRouter.post(
       source: parsed.source ?? `/${key}`,
     });
     res.json({ report: { id: String(report._id), type: key, ...outcome.payload } });
+  }),
+);
+
+const lifeMapSchema = z.object({
+  name: z.string().trim().min(2, "Vui lòng nhập họ tên.").max(160),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Vui lòng chọn ngày sinh dương lịch."),
+});
+
+/**
+ * Tra cứu "Bản đồ cuộc đời từng năm": web chỉ nhận khối 0–29 tuổi (`LIFE_MAP_WEB_PREVIEW_AGES`); bản 0–89 tuổi là file
+ * PDF xuất bằng mã BDCD ở trang /ebook. Không lưu báo cáo — hồ sơ khách hàng được lưu khi xuất file.
+ * Phải đăng ký trước route chung `/:type`, nếu không đường dẫn này bị coi là một loại tra cứu lạ (404).
+ */
+publicLookupRouter.post(
+  "/ban-do-cuoc-doi",
+  lookupLimiter,
+  asyncHandler(async (req, res) => {
+    const input = lifeMapSchema.parse(req.body);
+    let map;
+    try {
+      map = calculateLifeMap(input.name, input.birthDate);
+    } catch (error) {
+      if (error instanceof LifeMapInputError) throw new ZodError([{ code: "custom", path: [error.field], message: error.message }]);
+      throw error;
+    }
+    res.json({ map: { ...map, years: map.years.slice(0, LIFE_MAP_WEB_PREVIEW_AGES) }, previewAges: LIFE_MAP_WEB_PREVIEW_AGES, totalAges: map.years.length });
   }),
 );
 
@@ -180,3 +207,4 @@ publicLookupRouter.get(
     res.json({ report: { ...publicReport, result: publicLookupResult(report) } });
   }),
 );
+

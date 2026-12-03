@@ -3,6 +3,7 @@
  *
  * Luồng: người dùng nhập mã SGEN cấp (hoặc mở đường dẫn `/ebook?ma=MÃ` để tự đăng nhập), chọn loại ebook
  * ("Demo 3 chỉ số" hoặc "đầy đủ"), kiểm tra hồ sơ khách hàng (họ tên, ngày sinh, số điện thoại — bắt buộc) rồi tải PDF.
+ * Mã BDCD… xuất file "Bản đồ cuộc đời từng năm" theo đúng luồng này (nút ở `/tra-cuu/ban-do-cuoc-doi` mở `/ebook?loai=ban-do`).
  * Hồ sơ vừa tra cứu được giữ lại qua bước chuyển trang và đăng nhập (xem `app/ebookDraft.ts`).
  * Mỗi ebook mới xuất trừ một lượt của mã; tải lại file đã xuất không trừ lượt (xem `EbookFilePanel`).
  * `EbookFilePage` (`/ebook/tai/<token>`) là trang tải file không cần mã, dùng cho đường dẫn gửi khách qua Zalo.
@@ -19,7 +20,7 @@ import { Button } from "../../components/ui/Button";
 import { ExpertContactBar } from "../../components/ui/ExpertCallout";
 import { Eyebrow } from "../../components/ui/Eyebrow";
 import { useToast } from "../../components/ui/Toast";
-import { EBOOK_EDITION_CHOICES, ebookAllowsEdition, type EbookEdition } from "../../../shared/ebook";
+import { EBOOK_EDITION_CHOICES, ebookAllowsEdition, editionsForCode, type EbookEdition } from "../../../shared/ebook";
 import { normalizePhone } from "../../../shared/phone";
 
 const DARK_STYLE = { "--page-dark-bg": "url(/assets/backgrounds/cosmic-dark-clean.webp)" } as CSSProperties;
@@ -81,6 +82,8 @@ export function EbookPage() {
   /** File đang hiện khối tải: vừa xuất xong (`autoStart`) hoặc khách chọn lại trong danh sách đã xuất. */
   const [activeFile, setActiveFile] = useState<{ file: EbookFile; autoStart: boolean } | null>(null);
   const [usedDraft, setUsedDraft] = useState(Boolean(draft));
+  /** Khách đến từ trang Bản đồ cuộc đời: gợi ý mã BDCD, báo khi đang đăng nhập bằng mã ebook Thần số học. */
+  const wantsMap = params.get("loai") === "ban-do" || draft?.edition === "bando";
 
   const meQuery = useQuery({
     queryKey: ["ebook-me"],
@@ -132,9 +135,11 @@ export function EbookPage() {
     void redeem(codeInput);
   };
 
-  /** Loại ebook đang chọn: mặc định bản đầy đủ nếu mã cho phép, mã demo chỉ có bản Demo. */
+  /** Loại ebook đang chọn: mặc định bản đầy đủ nếu mã cho phép, mã demo chỉ có bản Demo, mã BDCD chỉ có Bản đồ. */
   const allowed = (value: EbookEdition) => (info ? ebookAllowsEdition(info.edition, value) : false);
-  const chosen: EbookEdition = edition && allowed(edition) ? edition : info && allowed("full") ? "full" : "demo";
+  const editionOptions = info ? editionsForCode(info.edition) : [];
+  const chosen: EbookEdition = edition && allowed(edition) ? edition : info?.edition === "bando" ? "bando" : info && allowed("full") ? "full" : "demo";
+  const isMap = chosen === "bando";
 
   const clearFieldError = (key: FieldKey) => {
     if (fieldErrors[key]) setFieldErrors((current) => ({ ...current, [key]: undefined }));
@@ -148,6 +153,7 @@ export function EbookPage() {
     // Kiểm tra ngay tại từng ô; máy chủ kiểm tra lại độc lập trước khi tạo file.
     const errors: FieldErrors = {};
     if (name.trim().length < 2) errors.name = "Vui lòng nhập họ tên (ít nhất 2 ký tự).";
+    else if (isMap && name.trim().split(/\s+/).length < 2) errors.name = "Bản đồ cuộc đời cần đủ họ và tên (ví dụ: Nguyễn Thị Hương).";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) errors.birthDate = "Vui lòng chọn ngày sinh dương lịch.";
     const phoneResult = normalizePhone(phone);
     if (!phoneResult.ok) errors.phone = phoneResult.message;
@@ -169,7 +175,7 @@ export function EbookPage() {
         reportId: sameProfile ? draft?.reportId : undefined,
       } satisfies ExportBody);
       setActiveFile({ file: result.file, autoStart: true });
-      toast.success("Đã tạo ebook", `File của ${result.file.customerName} đã sẵn sàng để tải về.`);
+      toast.success(isMap ? "Đã tạo file Bản đồ cuộc đời" : "Đã tạo ebook", `File của ${result.file.customerName} đã sẵn sàng để tải về.`);
       void queryClient.invalidateQueries({ queryKey: ["ebook-exports"] });
       queryClient.setQueryData<MeResponse>(["ebook-me"], (current) => {
         if (!current?.code) return current;
@@ -210,13 +216,13 @@ export function EbookPage() {
   return (
     <section className="login-stage ux-member" style={DARK_STYLE}>
       {/* Khách: ở phần nhập mã cho chạy dòng liên hệ cấp mã ở đáy màn hình như trang Tra cứu Thần số học, Sim. */}
-      <ExpertContactBar title="Liên hệ để được cấp mã xuất file ebook Thần số học" altFirst />
+      <ExpertContactBar title={wantsMap || isMap ? "Liên hệ để được cấp mã xuất file Bản đồ cuộc đời" : "Liên hệ để được cấp mã xuất file ebook Thần số học"} altFirst />
       <div className="container login-grid">
         <div className="login-welcome">
           <Eyebrow variant="pill" icon={BookOpen}>Ebook Thần số học</Eyebrow>
           <h1>Xuất ebook bằng mã</h1>
           <p>
-            Nhập mã SGEN cấp cho bạn, chọn bản ebook, kiểm tra thông tin khách hàng (bắt buộc có số điện thoại) để nhận file PDF Thần số học. Mỗi ebook mới xuất trừ một lượt của mã; tải lại file đã xuất không trừ lượt.
+            Nhập mã SGEN cấp cho bạn, chọn bản ebook, kiểm tra thông tin khách hàng (bắt buộc có số điện thoại) để nhận file PDF Thần số học hoặc Bản đồ cuộc đời. Mỗi file mới xuất trừ một lượt của mã; tải lại file đã xuất không trừ lượt.
           </p>
           <div>
             <span>
@@ -246,7 +252,9 @@ export function EbookPage() {
             <header>
               <small>Đăng nhập bằng mã ebook</small>
               <h2>Nhập mã của bạn</h2>
-              <p>Mã gồm chữ và số, ví dụ DEMO-7KQ2-M9XP hoặc FULL03-7KQ2-M9XP. Không phân biệt chữ hoa, chữ thường.</p>
+              <p>
+                Mã gồm chữ và số, ví dụ {wantsMap ? "BDCD10-7KQ2-M9XP" : "DEMO-7KQ2-M9XP hoặc FULL03-7KQ2-M9XP"}. Không phân biệt chữ hoa, chữ thường.
+              </p>
             </header>
             {usedDraft && pendingProfile ? (
               <p className="ebook-profile-note">
@@ -273,7 +281,7 @@ export function EbookPage() {
                     setCodeInput(event.target.value);
                     if (codeError) setCodeError("");
                   }}
-                  placeholder="DEMO-XXXX-XXXX"
+                  placeholder={wantsMap ? "BDCD-XXXX-XXXX" : "DEMO-XXXX-XXXX"}
                 />
               </div>
               <ul className="ebook-code-guide" aria-label="Loại ebook theo mã">
@@ -282,6 +290,9 @@ export function EbookPage() {
                 </li>
                 <li>
                   <strong>FULL…</strong> — {EBOOK_EDITION_CHOICES.full.title} (dùng được cả bản Demo)
+                </li>
+                <li className={wantsMap ? "is-highlight" : undefined}>
+                  <strong>BDCD…</strong> — {EBOOK_EDITION_CHOICES.bando.title} (file A4)
                 </li>
               </ul>
               <Button variant="primary" type="submit" disabled={redeeming}>
@@ -307,10 +318,18 @@ export function EbookPage() {
 
             {usable ? (
               <div className="form-stack">
+                {wantsMap && info?.edition !== "bando" ? (
+                  <p className="ebook-profile-note">
+                    <AlertTriangle aria-hidden="true" />
+                    <span>
+                      Mã này xuất ebook Thần số học. File <strong>Bản đồ cuộc đời</strong> cần mã riêng bắt đầu bằng <strong>BDCD</strong> — bấm “Dùng mã khác” để nhập mã đó.
+                    </span>
+                  </p>
+                ) : null}
                 <fieldset className="ebook-edition" aria-describedby={fieldErrors.edition ? "ebook-edition-error" : undefined}>
-                  <legend>Loại ebook</legend>
+                  <legend>Loại file</legend>
                   <div className="ebook-edition__options">
-                    {(["demo", "full"] as const).map((value) => {
+                    {editionOptions.map((value) => {
                       const disabled = !allowed(value);
                       return (
                         <label key={value} className={`ebook-edition__option ${chosen === value ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}`}>
@@ -377,7 +396,7 @@ export function EbookPage() {
                     wide
                     value={phone}
                     error={fieldErrors.phone}
-                    hint="Số của khách hàng, sẽ in vào ebook và lưu vào hồ sơ khách hàng."
+                    hint={isMap ? "Số của khách hàng, lưu vào hồ sơ khách hàng." : "Số của khách hàng, sẽ in vào ebook và lưu vào hồ sơ khách hàng."}
                     icon={<Phone aria-hidden="true" />}
                     onChange={(event) => {
                       setPhone(event.target.value);
@@ -395,7 +414,7 @@ export function EbookPage() {
 
                 <Button variant="primary" type="submit" disabled={exporting}>
                   {exporting ? <Loader2 className="spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
-                  {exporting ? "Đang tạo file…" : "Xuất ebook PDF"}
+                  {exporting ? "Đang tạo file…" : isMap ? "Xuất file Bản đồ cuộc đời" : "Xuất ebook PDF"}
                 </Button>
               </div>
             ) : (

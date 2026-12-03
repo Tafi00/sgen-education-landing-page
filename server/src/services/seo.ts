@@ -12,6 +12,7 @@ const STATIC_TITLES: Record<string, { title: string; description: string; noinde
   "/lien-he": { title: "Liên hệ SGEN Education", description: "Gửi yêu cầu tư vấn, đăng ký khóa học hoặc hợp tác cùng SGEN Education." },
   "/tra-cuu": { title: "Tra cứu Thần số học, DISC, MBTI", description: "Bộ công cụ tra cứu miễn phí: bản đồ số học đầy đủ 20 chỉ số và 4 biểu đồ, trắc nghiệm DISC và MBTI." },
   "/tra-cuu/than-so-hoc": { title: "Tra cứu Thần số học", description: "Nhập họ tên và ngày sinh để xem báo cáo Thần số học Pythagoras đầy đủ: 20 chỉ số, biểu đồ chặng đường đời, Ikigai, ngày sinh và họ tên." },
+  "/tra-cuu/ban-do-cuoc-doi": { title: "Tra cứu TSH Bản đồ cuộc đời từng năm", description: "Bản đồ cuộc đời Thần số học từ 0 đến 89 tuổi: chuyển đổi Tâm linh, Tinh thần, Thể chất, Bản chất, Năm cá nhân, Đỉnh cao, Giai đoạn, Thử thách." },
   "/tra-cuu/disc": { title: "Trắc nghiệm DISC", description: "Bài trắc nghiệm DISC theo khung tham chiếu, giúp nhận diện nhóm hành vi nổi trội trong công việc." },
   "/tra-cuu/mbti": { title: "Trắc nghiệm MBTI", description: "Bài trắc nghiệm MBTI theo khung 4 cặp xu hướng, gợi ý môi trường và ngành nghề phù hợp." },
   "/dich-vu": { title: "Dịch vụ và gói nội dung", description: "Gói VIP Thần số học, bản đồ số học trọn đời và tư vấn định hướng nghề nghiệp cùng SGEN." },

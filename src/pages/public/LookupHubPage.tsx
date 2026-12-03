@@ -13,6 +13,13 @@ const TOOLS = [
     action: "Tra cứu ngay",
   },
   {
+    title: "Bản đồ cuộc đời từng năm",
+    href: "/tra-cuu/ban-do-cuoc-doi",
+    description:
+      "Chỉ số chuyển đổi Tâm linh – Tinh thần – Thể chất, Bản chất, Năm cá nhân, Đỉnh cao, Giai đoạn và Thử thách cho từng năm từ 0 đến 89 tuổi; xuất file PDF A4 bằng mã.",
+    action: "Xem bản đồ",
+  },
+  {
     title: "Trắc nghiệm DISC",
     href: "/tra-cuu/disc",
     description:

@@ -1,0 +1,325 @@
+/* Bản đồ cuộc đời từng năm — cùng màu với file PDF / ảnh mẫu khách gửi (nền xanh hoàng gia, ô vàng, hàng Vua/Nợ nghiệp hồng). */
+.life-map-page {
+  --lm-page: #1d3caf;
+  --lm-frame: #f2c14e;
+  --lm-gold: #f7c544;
+  --lm-gold-text: #9a5200;
+  --lm-blue: #1f3fc4;
+  --lm-magenta: #c4168a;
+  --lm-red: #e3262d;
+  --lm-label: #1b2a8a;
+}
+
+/* Khung trang tra cứu không có lề ngang (container 0 padding): chừa lề để bảng không dính mép màn hình. */
+.life-map-result,
+.life-map-guide {
+  margin-inline: clamp(12px, 3vw, 40px);
+}
+
+.life-map-result {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.life-map-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-display, "Noto Serif", serif);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+}
+
+.life-map-sheet__head p {
+  margin: 0;
+}
+
+.life-map-sheet__head span {
+  color: #4cc35a;
+}
+
+.life-map-sheet__head strong {
+  color: #ff3ea5;
+}
+
+/* Cột lưới mặc định nở theo bảng (min-width 880px) làm cả khung tràn ngang trên điện thoại: khoá cột lại để chỉ phần
+   bảng cuộn ngang bên trong `.life-map-scroll`. */
+.life-map-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 2px solid var(--lm-frame);
+  border-radius: 14px;
+  background: var(--lm-page);
+  box-shadow: inset 0 0 0 4px var(--lm-page), inset 0 0 0 5px rgba(242, 193, 78, 0.6), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.life-map-sheet__title {
+  margin: 0.25rem 0 0;
+  color: #e4161d;
+  font-family: var(--font-display, "Noto Serif", serif);
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 1.5px var(--lm-frame);
+  paint-order: stroke fill;
+}
+
+.life-map-sheet__names {
+  margin: -0.4rem 0 0;
+  color: #dbe4ff;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.life-map-sheet__names b {
+  color: #fff;
+}
+
+.life-map-block {
+  position: relative;
+}
+
+.life-map-scroll {
+  overflow-x: auto;
+  border: 2px solid var(--lm-gold);
+  border-radius: 4px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+
+.life-map-scroll:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.life-map-table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: separate;
+  border-spacing: 1.5px;
+  background: #fff;
+  font-family: var(--font-display, "Noto Serif", serif);
+  table-layout: fixed;
+}
+
+.life-map-table th,
+.life-map-table td {
+  padding: 0.3rem 0;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.life-map-table thead th {
+  background: var(--lm-gold);
+  color: #14206b;
+  font-size: 0.78rem;
+}
+
+.life-map-table .life-map-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 86px;
+  padding: 0.3rem 0.25rem;
+  background: var(--lm-gold);
+  color: var(--lm-label);
+  font-size: 0.7rem;
+  box-shadow: 1.5px 0 0 #fff;
+}
+
+.life-map-label span {
+  display: block;
+}
+
+.life-map-row--master .life-map-label {
+  color: var(--lm-red);
+}
+
+.life-map-table td {
+  height: 2.1rem;
+  color: #fff;
+  font-size: 0.92rem;
+}
+
+.life-map-row--pinnacle td,
+.life-map-row--period td,
+.life-map-row--challenge td {
+  height: 1.55rem;
+}
+
+.life-map-table tr.is-blue td {
+  background: var(--lm-blue);
+}
+
+.life-map-table tr.is-gold td {
+  background: var(--lm-gold);
+  -webkit-text-stroke: 2.5px var(--lm-gold-text);
+  paint-order: stroke fill;
+}
+
+.life-map-table tr.is-master td {
+  background: var(--lm-magenta);
+}
+
+.life-map-row--year td {
+  color: var(--lm-red);
+  font-size: 0.62rem;
+  -webkit-text-stroke: 0 !important;
+}
+
+.life-map-table td.is-now {
+  background: var(--lm-red) !important;
+  -webkit-text-stroke: 0;
+}
+
+.life-map-table thead th.is-now {
+  box-shadow: inset 0 -3px 0 var(--lm-red);
+}
+
+/* Khối khoá: làm mờ số, phủ lời mời xuất file đầy đủ. */
+.life-map-block.is-locked .life-map-table tbody td {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.life-map-block.is-locked .life-map-table tr.is-gold td {
+  -webkit-text-stroke: 0;
+  color: rgba(154, 82, 0, 0.5);
+}
+
+.life-map-lock {
+  position: absolute;
+  inset: 34px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(17, 29, 99, 0.55), rgba(17, 29, 99, 0.82));
+  backdrop-filter: blur(2.5px);
+  color: #fff;
+  text-align: center;
+}
+
+.life-map-lock > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--lm-gold);
+}
+
+.life-map-lock strong {
+  font-size: 1.05rem;
+}
+
+.life-map-lock span {
+  color: #ffd9ef;
+  font-size: 0.9rem;
+}
+
+.life-map-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(247, 197, 68, 0.55);
+  border-radius: 14px;
+  background: rgba(13, 10, 60, 0.75);
+  color: #e9e6ff;
+}
+
+.life-map-cta > div {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 640px;
+}
+
+.life-map-cta strong {
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.life-map-cta span {
+  font-size: 0.9rem;
+}
+
+.life-map-guide {
+  margin-top: 40px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid rgba(247, 197, 68, 0.4);
+  border-radius: 18px;
+  background: rgba(13, 10, 60, 0.72);
+  color: #e9e6ff;
+}
+
+.life-map-guide h3 {
+  margin: 0 0 1rem;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.life-map-guide ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lm;
+}
+
+.life-map-guide li {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 2.2rem;
+  position: relative;
+  counter-increment: lm;
+}
+
+.life-map-guide li::before {
+  content: counter(lm);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--lm-gold, #f7c544);
+  color: #14206b;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.life-map-guide strong {
+  color: #fff;
+}
+
+.life-map-guide span {
+  font-size: 0.88rem;
+  color: #cfcaf3;
+}
+
+@media (max-width: 640px) {
+  .life-map-lock {
+    inset: 30px 0 0;
+  }
+
+  .life-map-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

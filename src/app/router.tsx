@@ -17,6 +17,7 @@ const PublicAboutValuesPage = lazy(() => import("../pages/public/AboutPages").th
 const PublicContactPage = lazy(() => import("../pages/public/AboutPages").then((module) => ({ default: module.ContactPage })));
 const LookupHubPage = lazy(() => import("../pages/public/LookupHubPage").then((module) => ({ default: module.LookupHubPage })));
 const NumerologyPage = lazy(() => import("../pages/public/NumerologyPage").then((module) => ({ default: module.NumerologyPage })));
+const LifeMapPage = lazy(() => import("../pages/public/LifeMapPage").then((module) => ({ default: module.LifeMapPage })));
 const PublicDiscQuizPage = lazy(() => import("../pages/public/QuizPages").then((module) => ({ default: module.DiscQuizPage })));
 const PublicMbtiQuizPage = lazy(() => import("../pages/public/QuizPages").then((module) => ({ default: module.MbtiQuizPage })));
 const PublicServicesListPage = lazy(() => import("../pages/public/ServicePages").then((module) => ({ default: module.ServicesListPage })));
@@ -112,6 +113,7 @@ export const router = createBrowserRouter([
           { path: "lien-he", element: <PublicContactPage />, handle: handle("Liên hệ") },
           { path: "tra-cuu", element: <NumerologyPage />, handle: handle("Tra cứu Thần số học") },
           { path: "tra-cuu/than-so-hoc", element: <NumerologyPage />, handle: handle("Tra cứu Thần số học") },
+          { path: "tra-cuu/ban-do-cuoc-doi", element: <LifeMapPage />, handle: handle("Tra cứu TSH Bản đồ cuộc đời từng năm") },
           { path: "tra-cuu/disc", element: <PublicDiscQuizPage />, handle: handle("Tra cứu DISC") },
           { path: "tra-cuu/mbti", element: <PublicMbtiQuizPage />, handle: handle("Tra cứu MBTI") },
           { path: "dich-vu", element: <PublicServicesListPage />, handle: handle("Dịch vụ") },

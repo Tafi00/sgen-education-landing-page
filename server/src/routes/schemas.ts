@@ -353,7 +353,7 @@ export const numerologyLookupWithPhoneSchema = numerologyLookupSchema.extend({ p
 /** Xuất ebook: bắt buộc số điện thoại khách hàng và loại ebook. */
 export const ebookExportSchema = numerologyLookupSchema.omit({ commonName: true }).extend({
   phone: normalizedPhone(false),
-  edition: z.enum(["demo", "full"], { errorMap: () => ({ message: "Vui lòng chọn loại ebook." }) }),
+  edition: z.enum(["demo", "full", "bando"], { errorMap: () => ({ message: "Vui lòng chọn loại ebook." }) }),
   reportId: z.string().uuid().optional(),
 });
 

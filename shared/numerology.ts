@@ -78,7 +78,8 @@ const NUMBER_MESSAGES: Record<number, string> = {
   22: "Kết hợp tầm nhìn lớn với năng lực kiến tạo thực tế.",
 };
 
-function normalizeName(value: string) {
+/** Họ tên về chữ thường không dấu, chỉ giữ a–z và một dấu cách giữa các từ (đ → d). */
+export function normalizeName(value: string) {
   return value
     .trim()
     .toLocaleLowerCase("vi")
@@ -361,6 +362,27 @@ function calculateNameMetrics(normalizedName: string) {
     interaction: pyInteraction(normalizedName),
     destiny: pyDestiny(normalizedName),
   };
+}
+
+/** Giá trị chữ cái theo bảng Pythagoras (a=1 … i=9, j=1 …); chữ ngoài a–z = 0. */
+export function letterValue(letter: string) {
+  return ALPHABET_VALUES[letter] ?? 0;
+}
+
+/**
+ * Các mốc dùng chung với "Bản đồ cuộc đời": Đường đời, 4 đỉnh của biểu đồ chặng đường đời (đúng như ebook Thần số học)
+ * và tuổi cuối của đỉnh 1 (36 − Đường đời); mỗi đỉnh sau kéo dài 9 năm, đỉnh 4 tới hết đời.
+ */
+export function lifePathTimeline(birthDate: string) {
+  const { day, month, year } = parseBirthDate(birthDate);
+  const lifePath = pyLifePath(day, month, year);
+  return { lifePath, pinnacles: pyLifePathChart(day, month, year).pinnacles, firstPinnacleEnd: pinnacleAgeBase(lifePath) };
+}
+
+/** Năm cá nhân của một năm bất kỳ, tính đúng như ebook Thần số học (có thể là "19/1", "11/2"…). */
+export function personalYearFor(birthDate: string, year: number) {
+  const { day, month } = parseBirthDate(birthDate);
+  return pyPersonalYear(day, month, year);
 }
 
 export function calculateNumerologyReport(

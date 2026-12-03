@@ -66,7 +66,7 @@ adminCustomerRouter.get(
     if (Number.isInteger(day) && day >= 1 && day <= 31) where.push(`c."birthDay" = ${add(day)}`);
 
     const edition = String(req.query.edition ?? "");
-    if (edition === "demo" || edition === "full") {
+    if (edition === "demo" || edition === "full" || edition === "bando") {
       where.push(`EXISTS (SELECT 1 FROM "ebook_exports" e WHERE e."customerId" = c."_id" AND e."status" = 'success' AND e."edition" = ${add(edition)})`);
     }
 

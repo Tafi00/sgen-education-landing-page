@@ -17,9 +17,20 @@
  *
  * "Mã khóa học" (gói `khoahoc`, tiền tố KH) cũng nằm cùng bảng: gắn với một khóa (`courseSlug`), mở các bài giảng video của
  * khóa đó ở trang /khoa-hoc/<slug>/hoc; không xuất ebook và không mở công cụ.
+ *
+ * Bộ "Bản đồ cuộc đời từng năm" (khách yêu cầu 03/12/2026) có mã xuất file riêng giống bộ Thần số học: gói `bando1` …
+ * `bando100`, tiền tố BDCD01…BDCD100. Mã này chỉ xuất file Bản đồ cuộc đời (trước mắt 1 trang A4); mã DEMO/FULL không
+ * xuất được Bản đồ và ngược lại.
  */
 
-export type EbookEdition = "demo" | "full";
+export type EbookEdition = "demo" | "full" | "bando";
+
+/** Bộ sản phẩm của một loại file: ebook Thần số học (Demo / đầy đủ) hoặc Bản đồ cuộc đời. */
+export type EbookProduct = "tsh" | "bando";
+
+export function editionProduct(edition: EbookEdition): EbookProduct {
+  return edition === "bando" ? "bando" : "tsh";
+}
 
 /**
  * Khoá gói lưu trong CSDL. `demo` là gói Demo 100 ebook có từ đầu (các mã đã cấp vẫn trỏ về khoá này);
@@ -40,6 +51,13 @@ export type EbookPlanKey =
   | "combo30"
   | "combo50"
   | "combo100"
+  | "bando1"
+  | "bando3"
+  | "bando5"
+  | "bando10"
+  | "bando30"
+  | "bando50"
+  | "bando100"
   | "hocvien1"
   | "hocvien2"
   | "hocvien3"
@@ -90,6 +108,17 @@ function studentPlan(key: EbookPlanKey, level: StudentLevel): EbookPlan {
 }
 
 function plan(key: EbookPlanKey, edition: EbookEdition, quota: number): EbookPlan {
+  if (edition === "bando") {
+    return {
+      key,
+      kind: "ebook",
+      label: `Bản đồ ${quota} file`,
+      edition,
+      quota,
+      prefix: `BDCD${String(quota).padStart(2, "0")}`,
+      summary: `${quota} lượt xuất file Bản đồ cuộc đời từng năm`,
+    };
+  }
   const demo = edition === "demo";
   return {
     key,
@@ -117,6 +146,13 @@ export const EBOOK_PLANS: Record<EbookPlanKey, EbookPlan> = {
   combo30: plan("combo30", "full", 30),
   combo50: plan("combo50", "full", 50),
   combo100: plan("combo100", "full", 100),
+  bando1: plan("bando1", "bando", 1),
+  bando3: plan("bando3", "bando", 3),
+  bando5: plan("bando5", "bando", 5),
+  bando10: plan("bando10", "bando", 10),
+  bando30: plan("bando30", "bando", 30),
+  bando50: plan("bando50", "bando", 50),
+  bando100: plan("bando100", "bando", 100),
   hocvien1: studentPlan("hocvien1", 1),
   hocvien2: studentPlan("hocvien2", 2),
   hocvien3: studentPlan("hocvien3", 3),
@@ -152,16 +188,27 @@ export const EBOOK_PLAN_KEYS = Object.keys(EBOOK_PLANS) as EbookPlanKey[];
 export const EBOOK_EDITION_LABEL: Record<EbookEdition, string> = {
   demo: "Demo 3 chỉ số",
   full: "Ebook đầy đủ",
+  bando: "Bản đồ cuộc đời",
 };
 
-/** Tên hai lựa chọn hiển thị ở trang /ebook. */
+/** Tên các lựa chọn hiển thị ở trang /ebook. */
 export const EBOOK_EDITION_CHOICES: Record<EbookEdition, { title: string; description: string }> = {
   demo: { title: "Bản ebook TSH Demo 3 chỉ số", description: "Ebook chi tiết gồm 3 chỉ số: Sứ mệnh, Đường đời, Đam mê." },
   full: { title: "Bản ebook TSH đầy đủ", description: "Hơn 70 trang: đủ 5 chương, luận giải mọi chỉ số và các biểu đồ." },
+  bando: { title: "Bản đồ cuộc đời từng năm", description: "File A4: chỉ số chuyển đổi, bản chất, năm cá nhân, đỉnh cao, giai đoạn, thử thách từ 0 đến 89 tuổi." },
 };
 
-/** Mã demo chỉ xuất được bản Demo; mã combo (bản đầy đủ) xuất được cả hai bản. */
+/** Các loại file một mã xuất được, theo thứ tự hiện ở trang /ebook. */
+export function editionsForCode(codeEdition: EbookEdition): EbookEdition[] {
+  return codeEdition === "bando" ? ["bando"] : ["demo", "full"];
+}
+
+/**
+ * Mã demo chỉ xuất được bản Demo; mã combo (bản đầy đủ) xuất được cả hai bản. Mã Bản đồ cuộc đời chỉ xuất Bản đồ, và
+ * Bản đồ chỉ xuất bằng mã Bản đồ.
+ */
 export function ebookAllowsEdition(codeEdition: EbookEdition, requested: EbookEdition): boolean {
+  if (codeEdition === "bando" || requested === "bando") return codeEdition === requested;
   return codeEdition === "full" || requested === "demo";
 }
 

@@ -1,3 +1,4 @@
+import type { EbookEdition } from "../../../shared/ebook.js";
 import { Model, type Doc } from "../db/model.js";
 
 export const Lead = new Model<LeadDoc>({
@@ -270,7 +271,7 @@ export type EbookCodeDoc = Doc & {
   /** Đuôi mã do quản trị tự đặt (rỗng = 8 ký tự ngẫu nhiên); `code` = tiền tố + đuôi. */
   suffix: string;
   plan: string;
-  edition: "demo" | "full";
+  edition: EbookEdition;
   quota: number;
   used: number;
   status: "active" | "disabled";
@@ -289,7 +290,7 @@ export type EbookCodeDoc = Doc & {
 
 export type EbookExportDoc = Doc & {
   codeId: string;
-  edition: "demo" | "full";
+  edition: EbookEdition;
   customerName: string;
   birthDate: string;
   ip: string;

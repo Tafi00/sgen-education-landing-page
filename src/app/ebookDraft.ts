@@ -1,3 +1,5 @@
+import type { EbookEdition } from "../../shared/ebook";
+
 /**
  * Hồ sơ đang tra cứu, giữ lại khi bấm "TẢI PDF" → trang /ebook → nhập mã đăng nhập.
  *
@@ -12,9 +14,12 @@ export type EbookDraft = {
   phone: string;
   /** Báo cáo tra cứu tương ứng, để gắn vào đúng hồ sơ khách hàng khi xuất. */
   reportId?: string;
+  /** Loại file khách muốn xuất (trang Bản đồ cuộc đời đặt "bando"); bỏ trống = ebook Thần số học. */
+  edition?: EbookEdition;
 };
 
 const KEY = "sgen.ebook.draft";
+const EDITIONS: readonly EbookEdition[] = ["demo", "full", "bando"];
 
 export function saveEbookDraft(draft: EbookDraft) {
   try {
@@ -35,6 +40,7 @@ export function loadEbookDraft(): EbookDraft | null {
       birthDate: value.birthDate,
       phone: typeof value.phone === "string" ? value.phone : "",
       reportId: typeof value.reportId === "string" ? value.reportId : undefined,
+      edition: EDITIONS.includes(value.edition as EbookEdition) ? value.edition : undefined,
     };
   } catch {
     return null;

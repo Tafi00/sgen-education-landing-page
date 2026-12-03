@@ -19,7 +19,7 @@ type CustomerRow = {
   createdAt: string;
   exportCount: number;
   lastExportAt: string | null;
-  editions: { key: "demo" | "full"; label: string }[];
+  editions: { key: "demo" | "full" | "bando"; label: string }[];
 };
 
 type ListResponse = { items: CustomerRow[]; total: number; page: number; pageSize: number; totalPages: number };
@@ -111,7 +111,7 @@ export function CustomersPage() {
         return row.exportCount ? (
           <span className="customer-editions">
             {row.editions.map((item) => (
-              <span key={item.key} className={`status-badge status-badge--${item.key === "full" ? "active" : "pending"}`}>
+              <span key={item.key} className={`status-badge status-badge--${item.key === "full" ? "active" : item.key === "bando" ? "archived" : "pending"}`}>
                 {item.label}
               </span>
             ))}
@@ -196,6 +196,7 @@ export function CustomersPage() {
             <option value="">Tất cả</option>
             <option value="demo">Demo 3 chỉ số</option>
             <option value="full">Ebook đầy đủ</option>
+            <option value="bando">Bản đồ cuộc đời</option>
           </select>
         </label>
         {hasFilters ? (
