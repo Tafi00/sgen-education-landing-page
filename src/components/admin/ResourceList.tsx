@@ -78,7 +78,16 @@ function RelationCell({ relation, value }: { relation: NonNullable<ColumnConfig[
   );
 }
 
-export function ResourceList({ config, renderCell }: { config: ResourceConfig; renderCell?: (row: Row, key: string) => ReactNode }) {
+export function ResourceList({
+  config,
+  renderCell,
+  extraRowActions,
+}: {
+  config: ResourceConfig;
+  renderCell?: (row: Row, key: string) => ReactNode;
+  /** Nút thêm ở đầu cột thao tác của từng dòng (ví dụ: mục video của khóa học). */
+  extraRowActions?: (row: Row) => ReactNode;
+}) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -176,6 +185,7 @@ export function ResourceList({ config, renderCell }: { config: ResourceConfig; r
     const publicUrl = published ? publicUrlFor(config.key, row.slug) : null;
     return (
       <>
+        {extraRowActions?.(row)}
         <Link
           className="table-action"
           to={`${config.basePath}/${id}`}

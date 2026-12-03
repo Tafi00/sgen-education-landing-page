@@ -4,6 +4,7 @@ import path from "node:path";
 import express, { Router } from "express";
 import { z } from "zod";
 import { formatClock, lessonVideoFromUrl, youtubeClip, youtubeClipUrl } from "../../../../shared/course-video.js";
+import { query } from "../../db/pool.js";
 import { env } from "../../env.js";
 import { requireAdmin } from "../../middleware/auth.js";
 import { asyncHandler, AppError, parseBody } from "../../middleware/errors.js";
@@ -159,6 +160,33 @@ adminCourseLessonRouter.delete(
     checkUploadId(req.params.uploadId);
     await fs.rm(partPath(req.params.uploadId), { force: true });
     res.json({ ok: true });
+  }),
+);
+
+/**
+ * Mục video của từng khóa (khách yêu cầu 03/12/2026 "tạo Mục từng Khóa để update video theo từng khóa học"): số bài, số
+ * bài đang hiện, tổng thời lượng và các phần (theo thứ tự bài) của mọi khóa có bài.
+ */
+adminCourseLessonRouter.get(
+  "/summary",
+  asyncHandler(async (_req, res) => {
+    const result = await query<{ courseSlug: string; lessons: number; published: number; totalSeconds: number; sections: string[] | null; updatedAt: Date }>(
+      `WITH parts AS (
+         SELECT "courseSlug", "section", min("order") AS position
+           FROM "course_lessons"
+          WHERE "section" <> ''
+          GROUP BY "courseSlug", "section"
+       )
+       SELECT l."courseSlug",
+              count(*)::int AS lessons,
+              count(*) FILTER (WHERE l."status" = 'published')::int AS published,
+              coalesce(sum(l."durationSeconds"), 0)::int AS "totalSeconds",
+              (SELECT array_agg(p."section" ORDER BY p.position) FROM parts p WHERE p."courseSlug" = l."courseSlug") AS sections,
+              max(l."updatedAt") AS "updatedAt"
+         FROM "course_lessons" l
+        GROUP BY l."courseSlug"`,
+    );
+    res.json({ items: result.rows.map((row) => ({ ...row, sections: row.sections ?? [] })) });
   }),
 );
 

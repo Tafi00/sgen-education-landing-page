@@ -1270,3 +1270,103 @@
 @media (max-width: 560px) {
   .lesson-split__auto { grid-template-columns: 1fr; }
 }
+
+/* Bài giảng video: mỗi khóa một mục (thẻ khóa ở /admin/bai-giang) và nhóm bài theo phần trong bảng. */
+.course-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.course-video-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--a-radius, 10px);
+  background: var(--a-surface, #fff);
+  box-shadow: inset 0 0 0 1px var(--a-border);
+}
+
+.course-video-card.has-lessons {
+  box-shadow: inset 0 0 0 1px var(--a-border), inset 3px 0 0 var(--a-brand);
+}
+
+.course-video-card__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.course-video-card__main > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--a-brand);
+}
+
+.course-video-card:not(.has-lessons) .course-video-card__main > svg {
+  color: var(--a-text-3, var(--a-text-2));
+}
+
+.course-video-card__main span {
+  display: grid;
+  gap: 4px;
+}
+
+.course-video-card__main strong {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.course-video-card__main:hover strong {
+  color: var(--a-brand);
+}
+
+.course-video-card__main small {
+  color: var(--a-text-2);
+  font-size: 0.8rem;
+}
+
+.course-video-card__main em {
+  color: var(--a-text-2);
+  font-size: 0.78rem;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.course-video-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-video-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--a-text-2);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.course-video-back svg { width: 14px; height: 14px; }
+.course-video-back:hover { color: var(--a-brand); }
+
+.admin-shell .admin-table .lesson-section-row th {
+  padding-top: 14px;
+  background: var(--a-surface-2);
+  color: var(--a-text-1, inherit);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.admin-shell .admin-table .lesson-section-row small {
+  color: var(--a-text-2);
+  font-weight: 500;
+}

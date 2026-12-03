@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Video } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ResourceForm } from "../../components/admin/ResourceForm";
 import { ResourceList, StatusBadge, formatCellValue } from "../../components/admin/ResourceList";
 import { RESOURCES } from "../../admin/resources";
@@ -31,8 +33,25 @@ const CELL_RENDERERS: Record<keyof typeof RESOURCES, CellRenderer> = Object.from
 
 /* ------------------------------- Nội dung ------------------------------- */
 
+/** Mỗi khóa có một mục video riêng (Bài giảng video → khóa đó); nút ở từng dòng mở thẳng mục ấy. */
+function courseVideoAction(row: Row) {
+  const slug = String(row.slug ?? "");
+  if (!slug) return null;
+  return (
+    <Link
+      className="table-action"
+      to={`/admin/bai-giang/${encodeURIComponent(slug)}`}
+      title="Video bài giảng của khóa"
+      aria-label="Video bài giảng của khóa"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <Video aria-hidden="true" />
+    </Link>
+  );
+}
+
 export function CoursesListPage() {
-  return <ResourceList config={RESOURCES.courses} renderCell={CELL_RENDERERS.courses} />;
+  return <ResourceList config={RESOURCES.courses} renderCell={CELL_RENDERERS.courses} extraRowActions={courseVideoAction} />;
 }
 
 export function CoursesFormPage() {

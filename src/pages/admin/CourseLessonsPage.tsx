@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ExternalLink, Info, KeyRound, Link2, Loader2, Pencil, Play, Scissors, Sparkles, Trash2, Upload, Video, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, ExternalLink, FolderOpen, Info, KeyRound, Link2, Loader2, Pencil, Play, Scissors, Sparkles, Trash2, Upload, Video, X } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, errorMessage } from "../../api/client";
 import { isDiscussionTitle, lessonTitleFromFilename, readVideoDuration, uploadCourseVideo } from "../../admin/courseVideoUpload";
 import { ConfirmDialog } from "../../components/admin/ConfirmDialog";
@@ -40,14 +40,106 @@ function clipLabel(lesson: Lesson) {
 
 type UploadItem = { name: string; progress: number; state: "waiting" | "uploading" | "done" | "error"; error?: string };
 
-/** Khóa mẫu khách chọn làm trước (17 video, lên trước 5 video phần cơ bản). */
-const DEFAULT_COURSE = "than-so-hoc-can-ban";
 const KIND_LABEL: Record<Lesson["kind"], string> = { lecture: "Bài giảng", discussion: "Thảo luận" };
 
+type CourseOption = { slug: string; title: string; status?: string; order?: number };
+type CourseSummary = { courseSlug: string; lessons: number; published: number; totalSeconds: number; sections: string[]; updatedAt: string };
+
+function useCourseOptions() {
+  return useQuery({
+    queryKey: ["admin", "courses", "options"],
+    queryFn: () => api.get<{ items: CourseOption[] }>("/api/admin/courses", { query: { pageSize: 100, sort: "order", dir: "asc" } }),
+  });
+}
+
+/** Tổng thời lượng gọn: "12 giờ 05 phút", "48 phút". */
+function totalLabel(seconds: number) {
+  if (!seconds) return "";
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+  return hours ? `${hours} giờ ${String(minutes).padStart(2, "0")} phút` : `${minutes} phút`;
+}
+
+/**
+ * `/admin/bai-giang`: mỗi khóa học là một mục video riêng (khách yêu cầu 03/12/2026 "tạo Mục từng Khóa để update video
+ * theo từng khóa học"). Thẻ khóa cho biết số bài, thời lượng, các phần; bấm vào để mở trang quản lý video của khóa đó.
+ */
+export function CourseVideoHubPage() {
+  const coursesQuery = useCourseOptions();
+  const summaryQuery = useQuery({
+    queryKey: ["admin", "course-lessons", "summary"],
+    queryFn: () => api.get<{ items: CourseSummary[] }>("/api/admin/course-lessons/summary"),
+  });
+  const summaries = new Map((summaryQuery.data?.items ?? []).map((item) => [item.courseSlug, item]));
+  const courses = coursesQuery.data?.items ?? [];
+  const orphans = (summaryQuery.data?.items ?? []).filter((item) => !courses.some((course) => course.slug === item.courseSlug));
+
+  return (
+    <section className="admin-page">
+      <header className="admin-page__header">
+        <div>
+          <h1>Bài giảng video theo khóa học</h1>
+          <p>Mỗi khóa học có một mục video riêng: bấm vào khóa để tải video, dán link YouTube, chia phần (Ngày 1, Ngày 2…) và sắp thứ tự. Học viên khóa nào chỉ thấy video của khóa đó, mở bằng mã khóa học (KH…).</p>
+        </div>
+        <div className="admin-page__actions">
+          <Link className="btn btn--secondary" to="/admin/ma-ebook">
+            <KeyRound aria-hidden="true" /> Cấp mã khóa học
+          </Link>
+        </div>
+      </header>
+
+      {coursesQuery.isLoading || summaryQuery.isLoading ? (
+        <p className="admin-loading">
+          <Loader2 className="spin" aria-hidden="true" /> Đang tải danh sách khóa học…
+        </p>
+      ) : coursesQuery.isError || summaryQuery.isError ? (
+        <p className="admin-error">
+          <AlertTriangle aria-hidden="true" /> {errorMessage(coursesQuery.error ?? summaryQuery.error)}
+        </p>
+      ) : (
+        <div className="course-video-grid">
+          {[...courses.map((course) => ({ slug: course.slug, title: course.title, status: course.status })), ...orphans.map((item) => ({ slug: item.courseSlug, title: item.courseSlug, status: "missing" }))].map((course) => {
+            const summary = summaries.get(course.slug);
+            return (
+              <article key={course.slug} className={`course-video-card ${summary?.lessons ? "has-lessons" : ""}`}>
+                <Link to={`/admin/bai-giang/${encodeURIComponent(course.slug)}`} className="course-video-card__main">
+                  <FolderOpen aria-hidden="true" />
+                  <span>
+                    <strong>{course.title}</strong>
+                    <small>
+                      {summary?.lessons
+                        ? [`${summary.lessons} bài`, summary.published < summary.lessons ? `${summary.lessons - summary.published} bản nháp` : "", totalLabel(summary.totalSeconds)].filter(Boolean).join(" · ")
+                        : "Chưa có video"}
+                      {course.status === "draft" ? " · Khóa đang ẩn" : course.status === "missing" ? " · Khóa không còn trong danh sách" : ""}
+                    </small>
+                    {summary?.sections.length ? <em>{summary.sections.slice(0, 4).join(" · ")}{summary.sections.length > 4 ? ` · +${summary.sections.length - 4} phần` : ""}</em> : null}
+                  </span>
+                </Link>
+                <footer>
+                  <Link className="btn btn--primary btn--sm" to={`/admin/bai-giang/${encodeURIComponent(course.slug)}`}>
+                    <Upload aria-hidden="true" /> Mở mục video
+                  </Link>
+                  {summary?.lessons ? (
+                    <a className="btn btn--secondary btn--sm" href={`/khoa-hoc/${encodeURIComponent(course.slug)}/hoc`} target="_blank" rel="noreferrer">
+                      <ExternalLink aria-hidden="true" /> Trang học
+                    </a>
+                  ) : null}
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** `/admin/bai-giang/:slug`: mục video của một khóa. */
 export function CourseLessonsPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [pickedCourse, setCourse] = useState(DEFAULT_COURSE);
+  const navigate = useNavigate();
+  const { slug = "" } = useParams<{ slug: string }>();
   const [section, setSection] = useState("");
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -59,19 +151,19 @@ export function CourseLessonsPage() {
   const [pendingDelete, setPendingDelete] = useState<Lesson | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const coursesQuery = useQuery({
-    queryKey: ["admin", "courses", "options"],
-    queryFn: () => api.get<{ items: { slug: string; title: string }[] }>("/api/admin/courses", { query: { pageSize: 100, sort: "order", dir: "asc" } }),
-  });
-  // Quản trị có thể đổi đường dẫn khóa: khóa đang chọn không còn trong danh sách thì dùng khóa đầu tiên, khớp với ô chọn.
+  const coursesQuery = useCourseOptions();
   const courseOptions = coursesQuery.data?.items ?? [];
-  const course = courseOptions.length && !courseOptions.some((item) => item.slug === pickedCourse) ? courseOptions[0].slug : pickedCourse;
+  const course = slug;
+  const courseInfo = courseOptions.find((item) => item.slug === course);
   const lessonsQuery = useQuery({
     queryKey: ["admin", "course-lessons", course],
     queryFn: () => api.get<{ items: Lesson[] }>("/api/admin/course-lessons", { query: { course } }),
+    enabled: Boolean(course),
   });
   const lessons = lessonsQuery.data?.items ?? [];
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin", "course-lessons", course] });
+  /** Các phần đã có của khóa (theo thứ tự bài) để chọn nhanh khi thêm bài, khỏi gõ lệch tên phần. */
+  const sections = [...new Set(lessons.map((lesson) => lesson.section).filter(Boolean))];
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin", "course-lessons"] });
 
   const patchUpload = (index: number, patch: Partial<UploadItem>) => setUploads((current) => current.map((item, position) => (position === index ? { ...item, ...patch } : item)));
 
@@ -152,8 +244,11 @@ export function CourseLessonsPage() {
     <section className="admin-page">
       <header className="admin-page__header">
         <div>
-          <h1>Bài giảng video</h1>
-          <p>Mỗi khóa gồm các đoạn video ngắn 10–15 phút theo từng nội dung; phần thảo luận tách thành bài riêng. Học viên nhập mã khóa học để xem tại nhà.</p>
+          <Link className="course-video-back" to="/admin/bai-giang">
+            <ArrowLeft aria-hidden="true" /> Tất cả khóa học
+          </Link>
+          <h1>Mục video: {courseInfo?.title ?? course}</h1>
+          <p>Video của khóa này chỉ hiện ở trang học của khóa, cho học viên đã nhập mã khóa học (KH…) của đúng khóa. Mỗi bài nên là một đoạn 10–15 phút; phần thảo luận tách thành bài riêng.</p>
         </div>
         <div className="admin-page__actions">
           <Link className="btn btn--secondary" to="/admin/ma-ebook">
@@ -171,26 +266,38 @@ export function CourseLessonsPage() {
         Tải cả buổi học dài lên cũng được: bấm nút kéo cắt <Scissors aria-hidden="true" style={{ width: 14, height: 14, verticalAlign: "-2px" }} /> ở bài đó để tự tách thành các đoạn 10–15 phút theo nội dung.
       </div>
 
+      {coursesQuery.isSuccess && !courseInfo ? (
+        <div className="admin-banner">
+          <AlertTriangle aria-hidden="true" /> Không tìm thấy khóa học “{course}” trong danh sách Khóa học (có thể đã đổi đường dẫn). Bài đã có vẫn giữ nguyên; hãy quay lại <Link to="/admin/bai-giang">danh sách khóa</Link> để chọn đúng khóa.
+        </div>
+      ) : null}
+
       <div className="admin-card">
         <div className="admin-form__grid">
           <div className="field">
-            <label className="field__label" htmlFor="lesson-course">Khóa học</label>
+            <label className="field__label" htmlFor="lesson-section">Thuộc phần (không bắt buộc)</label>
             <span className="field__control">
-              <select id="lesson-course" value={course} disabled={uploading} onChange={(event) => setCourse(event.target.value)}>
-                {(courseOptions.length ? courseOptions : [{ slug: DEFAULT_COURSE, title: "Thần số học" }]).map((item) => (
+              <input id="lesson-section" list="lesson-section-options" value={section} maxLength={160} placeholder="Ví dụ: Ngày 1 — Tổng quan" onChange={(event) => setSection(event.target.value)} />
+              <datalist id="lesson-section-options">
+                {sections.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
+            </span>
+            <p className="field__hint">Áp dụng cho các bài sắp thêm; các bài cùng phần hiện thành một nhóm. Bấm vào ô để chọn phần đã có.</p>
+          </div>
+          <div className="field">
+            <label className="field__label" htmlFor="lesson-course">Chuyển sang mục video của khóa khác</label>
+            <span className="field__control">
+              <select id="lesson-course" value={course} disabled={uploading} onChange={(event) => navigate(`/admin/bai-giang/${encodeURIComponent(event.target.value)}`)}>
+                {courseInfo ? null : <option value={course}>{course}</option>}
+                {courseOptions.map((item) => (
                   <option key={item.slug} value={item.slug}>
                     {item.title}
                   </option>
                 ))}
               </select>
             </span>
-          </div>
-          <div className="field">
-            <label className="field__label" htmlFor="lesson-section">Thuộc phần (không bắt buộc)</label>
-            <span className="field__control">
-              <input id="lesson-section" value={section} maxLength={160} placeholder="Ví dụ: Video 1 — Tổng quan Thần số học" onChange={(event) => setSection(event.target.value)} />
-            </span>
-            <p className="field__hint">Áp dụng cho các bài sắp thêm; các bài cùng phần hiện thành một nhóm.</p>
           </div>
         </div>
 
@@ -277,12 +384,20 @@ export function CourseLessonsPage() {
               </thead>
               <tbody>
                 {lessons.map((lesson, index) => (
-                  <tr key={lesson._id}>
+                  <Fragment key={lesson._id}>
+                  {sections.length > 0 && (index === 0 || lessons[index - 1].section !== lesson.section) ? (
+                    <tr className="lesson-section-row">
+                      <th colSpan={6} scope="colgroup">
+                        {lesson.section || "Chưa xếp phần"} <small>· {lessons.filter((item) => item.section === lesson.section).length} bài</small>
+                      </th>
+                    </tr>
+                  ) : null}
+                  <tr>
                     <td>{index + 1}</td>
                     <td>
                       <span className="relation-cell">
                         <span className="relation-cell__label">{lesson.title}</span>
-                        <span className="relation-cell__sub">{[lesson.section, lesson.videoFile ? "File tải lên" : "Link ngoài", clipLabel(lesson)].filter(Boolean).join(" · ")}</span>
+                        <span className="relation-cell__sub">{[lesson.videoFile ? "File tải lên" : "Link ngoài", clipLabel(lesson)].filter(Boolean).join(" · ")}</span>
                       </span>
                     </td>
                     <td>{KIND_LABEL[lesson.kind]}</td>
@@ -325,6 +440,7 @@ export function CourseLessonsPage() {
                       </div>
                     </td>
                   </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
